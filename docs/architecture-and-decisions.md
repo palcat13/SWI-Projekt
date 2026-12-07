@@ -564,6 +564,9 @@ transition, adding `select_for_update()` or a constraint is a change in one plac
    the original wording is kept as the record of what was accepted on 2026-10-15.)*
 2. **Nothing outside the application protects `BR-02`.** A write through the Django admin, the shell or
    a future second process can violate the invariant without complaint.
+   *(Narrowed 2026-12-07 by [C08 / CR-01](intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02):
+   the reservation admin is view-only, so the admin write path is closed and tested
+   (`tests/test_admin.py`). The shell and direct writes to the database file remain.)*
 3. The lifecycle element uses the Django ORM directly, so persistence is not substitutable; there is no
    repository interface at this size.
 4. One more indirection between the HTTP handler and the data for every operation.
