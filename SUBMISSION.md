@@ -5,7 +5,7 @@
 | Part | Status | What is missing |
 |---|---|---|
 | C08 Controlled Change (CR-01) | DONE | Peer review by Pavel Marszalek (PENDING) |
-| C09 Integration, CI, release `v1.0-rc1` | DONE — decision CONDITIONAL | GitHub Actions run on the pushed branch; Pavel's code review and independent clean checkout |
+| C09 Integration, CI, release `v1.0-rc1` | DONE — decision CONDITIONAL (GitHub Actions green) | Pavel's code review and independent clean checkout |
 | C10 Operational situations | DONE | — |
 | C11 Validation plans A–D | DONE | — |
 | C12 Validation execution (method A) | IN PROGRESS — NOT RUN | Session with participant P1, then the record |
@@ -114,8 +114,8 @@ Verified = an executed test with an oracle on `v1.0-rc1` (whole suite **85 passe
 - **What is still incomplete, failed, blocked or not verified?** R-03 (a): a write lock held over 5 s
   returns `500` instead of a defined refusal (not tested). Approve has no parallel test. Expiry has no
   scheduler. No authentication (D6/D7). The independent review and clean checkout by the second member
-  and a GitHub Actions run on the pushed branch are recorded in C09 as pending where they had not happened
-  yet. Practical limit: a single-user development deployment (`runserver`, SQLite).
+  are recorded in C09 as pending where they had not happened yet; the GitHub Actions run on `v1.0-rc1`
+  passed. Practical limit: a single-user development deployment (`runserver`, SQLite).
 - **Release decision:** **CONDITIONAL** for the stated scope (a single-instance demonstration of the
   six operations of v0.2), owner Tobias Janča. Reasons and evidence:
   [C09 — release candidate decision](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record).

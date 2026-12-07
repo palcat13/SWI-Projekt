@@ -889,8 +889,17 @@ read the committed state from the SQLite file with `scripts/readback.py` (standa
   DRF 3.18.3, pytest 8.4.2: system check `no issues`; `No changes detected`; `Architecture rules hold`;
   **`85 passed in 25.01s`**; TC-C08-01/02 **`VERDICT PASS`**; `== all checks passed`, exit 0. Raw output:
   [docs/logs/c09-ci-local-450d5e8.txt](logs/c09-ci-local-450d5e8.txt).
-- GitHub Actions run: **NOT RUN yet** — the branch was not on GitHub when this was written (the push from
-  the working session failed: no GitHub credentials in that shell). The run result is added after the push.
+- GitHub Actions, workflow `ci`, job `build-and-test` on a fresh `ubuntu-24.04` runner (checkout of the
+  pushed commit, Python from `.python-version`, `pip install -r requirements-lock.txt`, `scripts/ci.sh`):
+  - push of tag `v1.0-rc1` → commit **`450d5e8`** (the release candidate itself), 2026-12-07T14:45:39Z–
+    14:46:45Z: every step `success`, run conclusion **`success`** —
+    [run 47845710340](https://github.com/palcat13/SWI-Projekt/actions/runs/47845710340).
+  - push of branch `c08-c12-final` → commit `437a057` (`v1.0-rc1` plus documents and the one-line hash fix
+    in `ci.sh`, `tc_c08.sh`, `ops_c10.sh`; `src/` unchanged), 2026-12-07T14:41:57Z–14:42:52Z: conclusion
+    **`success`** — [run 47844974125](https://github.com/palcat13/SWI-Projekt/actions/runs/47844974125).
+  - Read from the public GitHub API (run and step conclusions); the raw job log needs a signed-in GitHub
+    account and is not copied into `docs/logs/`. Because `ci.sh` runs under `set -euo pipefail`, a
+    `success` of the step "Build and test" means every check in it exited 0.
 
 **Independent reproducer, steps, actual result and any hidden fix.**
 - 2026-12-07T11:35Z, by the author on the author's machine (WSL2 Ubuntu, CPython 3.14.5): `git clone
@@ -924,6 +933,11 @@ run passed: new AC, regression, whole suite, architecture rules, clean checkout 
 READY because three pieces of evidence do not exist yet: (1) a green GitHub Actions run on the pushed
 commit, (2) Pavel Marszalek's review of CR-01 and the diff, (3) an independent clean checkout by him.
 Any failure among them turns the decision into HOLD.
+
+*Update 2026-12-07T14:47Z:* condition (1) is met — the GitHub Actions run on `450d5e8` passed (see "CI job"
+above). It also repeats the build and the whole suite from a clean checkout on a machine other than the
+author's, but not by another person, so it does not replace (3). The decision stays **CONDITIONAL** on (2)
+and (3).
 
 ---
 
