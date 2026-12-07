@@ -720,3 +720,81 @@ $ git diff --stat 51111fa c08-review -- src scripts requirements.txt pytest.ini
  1 file changed, 31 insertions(+)
 
 ```
+
+---
+
+# C08 — Controlled Change test cases
+
+Change Card: [C08 / CR-01](intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02).
+All three cases were written (steps and expected results from the specification) before they were run.
+
+**Common setup.** Before baseline **`9ba8f7c`**. Runtime of the executions: Python 3.10.12, Django
+5.2.17, DRF 3.18.1 (the project `.venv`; the before baseline has no lock file). Schema: migrations
+`0001`–`0003`. Isolation: `scripts/sandbox.sh 9ba8f7c DIR` exports that exact revision into a fresh
+directory (`git archive | tar -x`), runs `migrate` on its **own** SQLite file and seeds the customer
+`test-customer`, the companions Alice (no approval) and Bea (`requires_approval`), and one confirmed
+reservation of Alice at 14:00–15:00. Interval semantics: half-open `[start, end)`, UTC (`TIME_ZONE = "UTC"`,
+`USE_TZ = True`), the test day is today + 7 days. Independent oracle: `scripts/readback.py`, which
+reads the SQLite file read-only with the standard library only (no Django, no application code) and
+also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion overlap).
+
+## TC-C08-01 — adjacent intervals: the second confirmation succeeds
+
+- **Test basis:** BR-01 (half-open intervals: `[10,11)` and `[11,12)` do not overlap), BR-02, OP-03
+  postcondition (specification v0.2). Risk: N/A (regression basis of CR-01, AC-06).
+- **Command:** `PY=.venv/bin/python ORACLE_PY=/usr/bin/python3.14 scripts/tc_c08.sh 9ba8f7c` (from the
+  repository root; real HTTP to `manage.py runserver` of the exported revision on `127.0.0.1:8765`).
+- **Preconditions / data:** fresh sandbox; Alice is active and needs no approval; customer `test-customer`
+  is the actor; day `2026-12-14`.
+
+| # | Action / input | Expected BEFORE execution | Actual AFTER execution (2026-12-07T11:17:40Z) | Evidence |
+|---|---|---|---|---|
+| 1 | Create B1 `[10:00, 11:00)`, confirm B1; create B2 `[11:00, 12:00)` | `201 DRAFT`, `200 CONFIRMED`, `201 DRAFT` | `201 DRAFT`, `200 CONFIRMED`, `201 DRAFT` | script output |
+| 2 | Independent read of the stored state | B1 `CONFIRMED`, B2 `DRAFT`, 0 overlapping `CONFIRMED` pairs | B1 `c02a2d86…` `CONFIRMED`, B2 `09f5ffa8…` `DRAFT`, 0 pairs | `readback RESULT OK` |
+| 3 | `POST /reservations/B2/confirm` `{"actor_user_id": customer}` | `200`, `status = CONFIRMED` | `200 CONFIRMED` | script output |
+| 4 | Independent read of the committed state | B1 and B2 `CONFIRMED`, 0 overlapping pairs | both `CONFIRMED` `[10:00, 11:00)` / `[11:00, 12:00)`, 0 pairs | `readback RESULT OK` |
+| 5 | Repeat from a fresh sandbox | same result | 4 more runs (11:20:53Z – 11:21:03Z), 0 mismatches, `VERDICT PASS` each | loop over the same command |
+
+- **Postcondition / oracle:** both rows `CONFIRMED` in the SQLite file, no overlapping `CONFIRMED` pair.
+- **Verdict:** **PASS** (5 of 5 runs).
+- **Not covered:** concurrency (that is `tests/test_concurrency.py`), approval companions.
+
+## TC-C08-02 — overlapping interval: the confirmation is refused
+
+- **Test basis:** BR-02, REQ-04 / OP-03 failure path (`409 OVERLAP`, the draft stays `DRAFT`).
+- **Command and setup:** as TC-C08-01 (same script, its own fresh sandbox).
+
+| # | Action / input | Expected BEFORE execution | Actual AFTER execution (2026-12-07T11:17:40Z) | Evidence |
+|---|---|---|---|---|
+| 1 | Create B1 `[10:00, 11:00)`, confirm B1; create B2 `[10:30, 11:30)` | `201 DRAFT`, `200 CONFIRMED`, `201 DRAFT` | `201 DRAFT`, `200 CONFIRMED`, `201 DRAFT` | script output |
+| 2 | Independent read of the initial state | the intervals overlap in time, but only B1 is `CONFIRMED` | B1 `17d335a2…` `CONFIRMED`, B2 `b88fd4a2…` `DRAFT`, 0 pairs | `readback RESULT OK` |
+| 3 | `POST /reservations/B2/confirm` | `409`, `error = OVERLAP` | `409 OVERLAP` | script output |
+| 4 | Independent read after the refusal | B1 unchanged `CONFIRMED`, B2 `DRAFT`, 0 pairs | B1 `CONFIRMED`, B2 `DRAFT`, 0 pairs | `readback RESULT OK` |
+| 5 | Repeat from a fresh sandbox | same result | 4 more runs, 0 mismatches | loop over the same command |
+
+- **Verdict:** **PASS** (5 of 5 runs).
+- **Not covered:** a refusal caused by a live `PENDING_APPROVAL` (covered by `tests/test_availability.py`).
+
+## TC-C08-03 — admin write paths on the before baseline (negative control)
+
+- **Test basis:** BR-02 and the Administrator's role in the specification (companion profiles only).
+  Risk: [R-01](#r-01--the-django-admin-edits-reservations-around-the-lifecycle-and-br-02). This is the
+  new CR-01 oracle, run against the **old** code to show that it detects the problem.
+- **Command:** `git archive 9ba8f7c | tar -x -C DIR`, copy the new
+  `src/reservations/tests/test_admin.py` into `DIR`, then in `DIR`:
+  `.venv/bin/python -m pytest -p no:cacheprovider src/reservations/tests/test_admin.py -rA`.
+  Through the real Django admin views (pytest-django `admin_client`, a logged-in **superuser**), on the
+  exported tree's own test database; the stored row is read with raw SQL, not through the response.
+
+| # | Action / input | Expected BEFORE execution (accepted rule) | Actual AFTER execution on `9ba8f7c` (2026-12-07) |
+|---|---|---|---|
+| 1 | Admin POST: change a `DRAFT` that overlaps a `CONFIRMED` reservation to `CONFIRMED` | refused, row stays `DRAFT`, 0 overlapping pairs | **stored `CONFIRMED`** — `AssertionError: assert 'CONFIRMED' == ReservationStatus.DRAFT` |
+| 2 | Admin POST: add a `CONFIRMED` reservation on the same slot | refused, still 1 row | **row created** — `assert 2 == 1` |
+| 3 | Admin POST: delete the confirmed reservation | refused, row stays | **row deleted** — `assert None is not None` |
+| 4 | Admin GET: reservation list and detail | `200` | `200` (pass) |
+| 5 | Admin POST: change a companion profile | stored | stored (pass) |
+
+- **Verdict:** **FAIL, as intended for a negative control** — 3 failed, 2 passed. Steps 1–3 contradict
+  BR-02 and the specified Administrator role: a superuser can store a double booking without any error.
+  This turns R-01 from a possible event into a reproduced defect, which CR-01 addresses.
+- **Not covered:** writes through `manage.py shell` or straight into the SQLite file (out of CR-01 scope).
