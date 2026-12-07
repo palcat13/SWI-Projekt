@@ -573,6 +573,14 @@ initial score. Owners and due dates were set by the team on 2026-11-08; every du
 | **Acceptance & contingency** | Until the fix, the risk is accepted for the defence; acceptance owner: the team (Rent-a-Partner). Contingency: do not add or change reservations through `/admin/` in the demo; if a row was edited there, treat the local database as untrusted and recreate it (`src/db.sqlite3` is local; `*.sqlite3` is in `.gitignore`) |
 | **Monitoring / trigger** | Trigger: any real admin/staff user, any data added or edited via `/admin/`, any change to `admin.py` or `urls.py`, or a second process with write access to the reservation table (ADR-01 reconsider trigger). Check at each new baseline with the admin command [below](#commands-run-for-this-section) |
 
+**Update 2026-12-07 (C08 / CR-01, C09).** The team decided that BR-02 must hold for the admin too, so
+the admin path is a reproduced defect, not only a risk ([TC-C08-03](#tc-c08-03--admin-write-paths-on-the-before-baseline-negative-control)).
+Treatment implemented as CR-01 option A — the reservation admin is view-only (no add, change or delete) —
+in `29dbbc5`, released in `v1.0-rc1`; owner Tobias Janča. Treatment evidence: `test_admin.py` 5 passed on
+`v1.0-rc1`, and the same tests fail on the before code (3 of 5). **Actual residual: L=1, I=1 → LOW (1),
+verified for the admin path.** Writes through `manage.py shell` or straight into the database file
+remain (developer access, out of scope).
+
 ### R-02 — A fresh install pulls different dependency versions
 
 | Item | Record |
@@ -587,6 +595,14 @@ initial score. Owners and due dates were set by the team on 2026-11-08; every du
 | **Actual residual** | L=1, I=2 → LOW (2), unchanged. A lock file does not exist, so nothing is claimed for it |
 | **Acceptance & contingency** | Acceptance owner: the team (Rent-a-Partner) (the C06 F3 disposition was made by the team). Contingency: `.venv/bin/pip install Django==5.2.18 djangorestframework==3.18.3 pytest==8.4.2 pytest-django==4.14.0` (pip 26.2.1 is in `.venv`; with uv: `VIRTUAL_ENV=.venv uv pip install` with the same pins), then run `pytest` again |
 | **Monitoring / trigger** | Before the defence, repeat the fresh-install check. Trigger: a fresh install resolves a new minor version, any test fails on a fresh install, or the demo machine gets a new Python version |
+
+**Update 2026-12-07 (C09).** C09 requires a release identity, so the lock file now exists:
+`requirements-lock.txt` (Django 5.2.20, DRF 3.18.3, pytest 8.4.2, pytest-django 4.14.0, …) with Python 3.14
+in `.python-version`; CI and the README install from it. Treatment evidence: the clean checkout of
+`v1.0-rc1` installed from the lock and passed `scripts/ci.sh` (85 passed). A fresh install now resolves
+the recorded versions, so the event of R-02 cannot happen through `pip install -r requirements-lock.txt`;
+**actual residual L=1, I=1 → LOW (1)** for installs from the lock (installs from `requirements.txt`
+still drift, by design).
 
 ### R-03 — REQ-04 is verified only within the tested limits
 
@@ -798,3 +814,317 @@ also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion o
   BR-02 and the specified Administrator role: a superuser can store a double booking without any error.
   This turns R-01 from a possible event into a reproduced defect, which CR-01 addresses.
 - **Not covered:** writes through `manage.py shell` or straight into the SQLite file (out of CR-01 scope).
+
+---
+
+# C09 — Integration, CI and Release Record
+
+**C08 Change Card and decision.** [C08 / CR-01](intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02)
+— **ACCEPT option A** (view-only reservation admin): it meets AC-01 … AC-06 with the smallest change and
+makes the code obey the specified Administrator role; the negative control
+[TC-C08-03](#tc-c08-03--admin-write-paths-on-the-before-baseline-negative-control) proved the defect.
+
+**Before / after.**
+
+| | Commit / tag | Content |
+|---|---|---|
+| Before | `9ba8f7c` (`main`) | C08 reporting baseline; code = C06-assessed `51111fa` |
+| C08 records | `cf46eb6` | Change Card, test cases, evidence scripts (`scripts/readback.py`, `sandbox.sh`, `tc_c08.sh`, `ops_c10.sh`) — no application change |
+| CR-01 change | `29dbbc5` | `src/reservations/admin.py` (+3 permission methods), `src/reservations/tests/test_admin.py` (5 tests), ADR-01 consequence 2 note |
+| C10 change | `35309f1` | `LOGGING` in `src/config/settings.py` (finding of [C10](#c10--operational-situations-and-logs); not part of CR-01) |
+| Build / release | `450d5e8` = tag **`v1.0-rc1`** | `requirements-lock.txt`, `.python-version`, `.github/workflows/ci.yml`, `scripts/ci.sh`, README build section |
+
+**Affected claims / new AC / unchanged regression basis.** New: AC-01 … AC-05 of CR-01. Unchanged and
+re-run: AC-06 = TC-C08-01/02, the 80 tests that existed before (REQ-04 race test included) and the
+ADR-01 architecture rules. N/A: schema (no model change; `makemigrations --check` → `No changes
+detected`), API contract (no endpoint, status code or body changed).
+
+**Peer review.** Reviewer: Pavel Marszalek — **PENDING** (Tobias Janča reviews the change with him in
+person; the verdict and any challenged point are added here). Until then only the author's own check
+exists: the diff touches `ReservationAdmin` only; `CompanionAdmin` is unchanged; the three methods
+deny add/change/delete regardless of the user, so they also bind a superuser (AC-05); view permission is
+untouched (AC-01).
+
+| Test ID | Accepted oracle | Exact command / data | Expected | Actual | Result | Evidence |
+|---|---|---|---|---|---|---|
+| New behaviour — AC-02, AC-05 | admin change of an overlapping `DRAFT` to `CONFIRMED` refused, stored row unchanged, 0 overlapping pairs (raw SQL) | `pytest src/reservations/tests/test_admin.py` (superuser `admin_client`) | `403`, `DRAFT`, 0 | `403`, `DRAFT`, 0 | **PASS** | suite run below |
+| New behaviour — AC-03 | admin add refused, row count unchanged | same file | `403`, 1 row | `403`, 1 row | **PASS** | suite run below |
+| New behaviour — AC-04 | admin delete refused, row stays | same file | `403`, row present | `403`, row present | **PASS** | suite run below |
+| New behaviour — AC-01 | list + detail visible; companion profile editable and stored | same file | `200`/`200`; `302`, stored | as expected | **PASS** | suite run below |
+| Negative control | the same 5 tests on the **before** code | TC-C08-03 | 3 fail, 2 pass | 3 failed, 2 passed | **as expected** | [TC-C08-03](#tc-c08-03--admin-write-paths-on-the-before-baseline-negative-control) |
+| C08 regression TC-01 | touching intervals both `CONFIRMED` (BR-01) | `PY=python scripts/tc_c08.sh v1.0-rc1` | `200 CONFIRMED`, read-back OK | `200 CONFIRMED`, read-back OK, `VERDICT PASS` | **PASS** | local CI run below |
+| C08 regression TC-02 | overlap → `409 OVERLAP`, stays `DRAFT` (BR-02) | same | `409 OVERLAP`, `DRAFT` | `409 OVERLAP`, `DRAFT` | **PASS** | local CI run below |
+| Whole suite | 80 previous + 5 new tests | `python -m pytest -q` | all pass | **85 passed** | **PASS** | local CI run below |
+
+**Real integration boundary and post-commit state check.** (1) `test_admin.py` goes through the real
+Django admin stack (URL routing, session-authenticated superuser, `ModelAdmin` permission checks, form
+handling) on the SQLite test database, and reads the stored row with raw SQL instead of trusting the
+response. (2) TC-C08-01/02 send real HTTP requests to `manage.py runserver` of the exported revision and
+read the committed state from the SQLite file with `scripts/readback.py` (standard library only).
+
+**Dependency lock + runtime + DB schema + non-secret config.**
+- Lock: `requirements-lock.txt` — `asgiref==3.13.0`, `django==5.2.20`, `djangorestframework==3.18.3`,
+  `iniconfig==2.3.1`, `packaging==26.4`, `pluggy==1.7.0`, `pygments==2.21.0`, `pytest==8.4.2`,
+  `pytest-django==4.14.0`, `sqlparse==0.6.1` (compiled from `requirements.txt` by `uv pip compile …
+  --python-version 3.14`).
+- Runtime: Python **3.14** (`.python-version`); all runs below on CPython 3.14.5. Earlier records used
+  3.14.7 (part A), 3.12.14 (C06 re-check) and 3.10.12 (C08 before-baseline runs); from `v1.0-rc1` on the
+  release runtime is 3.14.
+- Schema: migrations `0001`–`0003`, unchanged by the release.
+- Configuration: `DJANGO_SECRET_KEY`, `DJANGO_DEBUG`, `DJANGO_ALLOWED_HOSTS` (README "Build & run"); no
+  secret is stored in the repository; the database is the local file `src/db.sqlite3`.
+
+**Clean checkout / build / test / run commands and environment.** README "Build & run":
+`python3.14 -m venv .venv && source .venv/bin/activate && pip install -r requirements-lock.txt`, then
+`cd src && python manage.py migrate && python manage.py runserver`, and `PY=python scripts/ci.sh`.
+
+**CI job or automated local script, observed result.**
+- `.github/workflows/ci.yml`: on every push and pull request, `ubuntu-24.04`, Python from
+  `.python-version`, installs `requirements-lock.txt`, runs `scripts/ci.sh` (Django check, migrations
+  check, architecture rules, the whole suite, TC-C08-01/02). The job fails on any non-zero exit.
+- Local run of the same script, 2026-12-07T11:34:03Z, commit `450d5e8`, Python 3.14.5, Django 5.2.20,
+  DRF 3.18.3, pytest 8.4.2: system check `no issues`; `No changes detected`; `Architecture rules hold`;
+  **`85 passed in 25.01s`**; TC-C08-01/02 **`VERDICT PASS`**; `== all checks passed`, exit 0.
+- GitHub Actions run: **NOT RUN yet** — the branch was not on GitHub when this was written (the push from
+  the working session failed: no GitHub credentials in that shell). The run result is added after the push.
+
+**Independent reproducer, steps, actual result and any hidden fix.**
+- 2026-12-07T11:35Z, by the author on the author's machine (WSL2 Ubuntu, CPython 3.14.5): `git clone
+  --branch v1.0-rc1` of the repository into a new empty directory, then only the README steps: new venv,
+  `pip install -r requirements-lock.txt`, `migrate` (all migrations `OK`), `runserver` smoke (`GET
+  /admin/login/` → `200`; availability of an unknown companion → `404`), `PY=python scripts/ci.sh` →
+  `85 passed in 24.01s`, `VERDICT PASS`, exit 0. Afterwards `git status` shows only ignored files
+  (`.venv/`, `src/db.sqlite3`, `__pycache__/`): **no hidden fix, no undocumented file**.
+- **Limit:** not independent — same person and machine as the author, cloned from the local repository
+  because the branch was not pushed yet. An independent clean checkout by Pavel Marszalek is
+  **PENDING**.
+
+**Artifact identity.** Tag `v1.0-rc1` → commit `450d5e8`. Source archive `git archive --format=zip
+--prefix=rent-a-partner-v1.0-rc1/ v1.0-rc1` (git 2.34.1): 289 105 bytes, SHA-256
+`97150bfd33e4db566e0bdaab968db45556a369417889faaa08d2f7093c42aef6` (two builds, identical hash). No
+build step produces another artifact: the product is this source tree plus the locked dependencies;
+migrations `0001`–`0003` are applied by `manage.py migrate`.
+
+**Recovery / rollback limitation and remaining risks.**
+- Rollback = check out `9ba8f7c`: no migration and no data change are involved, so code rollback is
+  complete; it reopens the admin bypass (R-01). A database backup is a copy of `src/db.sqlite3` taken
+  while the server is stopped — not exercised.
+- Remaining: writes through `manage.py shell` or straight into the SQLite file still bypass BR-02 (out of
+  CR-01 scope); a write lock held longer than 5 s still ends in `500` (R-03 (a), not addressed);
+  `runserver` is a development server, not a production WSGI server; the API has no authentication
+  (D6/D7).
+
+**Release candidate decision: CONDITIONAL**, owner Tobias Janča, 2026-12-07. Everything that could be
+run passed: new AC, regression, whole suite, architecture rules, clean checkout per README. It is not
+READY because three pieces of evidence do not exist yet: (1) a green GitHub Actions run on the pushed
+commit, (2) Pavel Marszalek's review of CR-01 and the diff, (3) an independent clean checkout by him.
+Any failure among them turns the decision into HOLD.
+
+---
+
+# C10 — Operational situations and logs
+
+**Tested commits.** First run on the before baseline `9ba8f7c` (2026-12-07T11:19Z, Python 3.10.12,
+Django 5.2.17); after its logging finding, the four situations were repeated on the release candidate
+**`v1.0-rc1` = `450d5e8`** (2026-12-07T11:36Z, Python 3.14.5, Django 5.2.20). Command (from the
+repository root): `PY=… scripts/ops_c10.sh REV` — an isolated instance from `scripts/sandbox.sh`
+(its own SQLite file, never `src/db.sqlite3`), `DJANGO_DEBUG=0` (production-like: Django's default
+console logging is off when `DEBUG` is off), real HTTP, and `scripts/readback.py` as the independent
+check of the stored state. The outage is made safely on that isolated file only: `chmod 000` on the
+database file, then `chmod 644`.
+
+| Situation | Expected and actual result (`v1.0-rc1`) | How correctness was verified | What the logs show / is a log needed? |
+|---|---|---|---|
+| **Successful confirmation** | Expected `200 CONFIRMED`. Actual `200 CONFIRMED` | Read-back: the row `CONFIRMED` `[10:00, 11:00)`, 0 overlapping pairs | Request line `"POST …/confirm" 200` and `INFO reservations.notifications notification reservation.confirmed for reservation <id>`. No extra log needed: the response plus the stored state prove success; the notification line is the only trace of the (stubbed) external boundary |
+| **Refused collision** | Expected `409 OVERLAP`, draft stays `DRAFT`. Actual `409 OVERLAP` | Read-back: first `CONFIRMED`, second `DRAFT`, 0 overlapping pairs | Request line `"POST …/confirm" 409`. **Decision: no separate log** for a domain refusal — it is a normal answer, not a technical error; the client gets the code, and nothing in the specification asks for an audit trail. Logging every refusal would be noise |
+| **Technical failure and recovery** | Expected: a server error and **no** state change; after the repair the operation works. Actual: `500` during the outage; after `chmod 644` the stored state was read **before** any retry (`DRAFT`, unchanged), then the retry gave `200 CONFIRMED` | Read-back after the outage (`DRAFT`), and after the retry (`CONFIRMED`, 0 overlapping pairs) | **Before baseline: only `"POST …/confirm" 500 145`** — when and which endpoint, but not why. **Finding → change `35309f1`.** On `v1.0-rc1`: `2026-12-07 11:36:07,268 ERROR django.request Internal Server Error: /reservations/<id>/confirm` with the traceback ending in `django.db.utils.OperationalError: unable to open database file`; it also shows the failure happened while validating `actor_user_id` (`views.py` `actor_or_error`), i.e. before any transaction began, which agrees with the unchanged stored state |
+| **Restart** | Expected: the confirmed reservations survive and the next operation works. Actual: after SIGTERM and a new start both `CONFIRMED` rows were stored unchanged; the next operation (cancel) gave `200 CANCELLED` | Read-back after the restart and after the cancel | The start is logged (`Starting development server at …`, Django version, the `December 07, 2026 - 11:36:07` line). **The stop leaves no record** — `runserver` exits on SIGTERM silently. Persistence is proved by the read-back, not by the log |
+
+**Log excerpt, outage on `v1.0-rc1`** (traceback shortened; full output reproduced by the command above):
+
+```text
+2026-12-07 11:36:07,268 ERROR django.request Internal Server Error: /reservations/cadac8ed-1ec6-4766-8b82-cb68a60f1eb9/confirm
+Traceback (most recent call last):
+  ...
+  File ".../src/reservations/views.py", line 33, in actor_or_error
+    serializer.is_valid(raise_exception=True)
+  ...
+django.db.utils.OperationalError: unable to open database file
+[07/Dec/2026 11:36:07] "POST /reservations/cadac8ed-1ec6-4766-8b82-cb68a60f1eb9/confirm HTTP/1.1" 500 145
+```
+
+**Which events are worth logging, what the logs told us, what had to be verified otherwise.**
+- Log: technical failures (`ERROR` with time, logger/component, request path and the exception) — always,
+  independent of `DEBUG`; calls across the system boundary (the notification, `INFO`). Do not log:
+  ordinary successes and domain refusals beyond the request line. Logs contain reservation UUIDs only —
+  no names, passwords or tokens.
+- The logs told us **when** each request happened, **which** endpoint and status code, and — after
+  `35309f1` — **why** the outage request failed and **where** (connection open during actor
+  validation).
+- Everything about the **data** had to be verified separately: a `500` does not say whether anything was
+  written, so the stored state was read before retrying; persistence across the restart was proved by
+  the read-back. No log records the server stop.
+- Limits: `runserver` is a development server (it prints its own warning); a production server and log
+  rotation are out of scope.
+
+---
+
+# C11 — Validation plans A–D
+
+Preparation only: no result below is real until [C12](#c12--validation-execution) records it. Product
+version for the plans: **`v1.0-rc1` = `450d5e8`**; the C12 record names the exact tag actually used.
+
+## Shared context (written once)
+
+| Item | Content |
+|---|---|
+| **Product and version** | Rent-a-Partner, tag `v1.0-rc1` (`450d5e8`), Python 3.14, started per README "Build & run" |
+| **Intended user and use** | Customers book a companion for a social activity through a client application. Our product is the booking API behind it (no GUI exists, none is added), so its direct user is the **developer integrating that client**. The participant plays that developer with `curl` (or any HTTP client) and the README section "API — baseline v0.2" — the normal documentation |
+| **Main user goal** | A **binding** booking: the companion is really reserved for the customer (stored `CONFIRMED`, nobody else can take the slot) — not merely "the create call returned `201`". Secondary goal: withdraw a booking |
+| **Environment and data** | `PY=python scripts/sandbox.sh v1.0-rc1 DIR`, then `cd DIR/src && python manage.py runserver` → `http://127.0.0.1:8000`. Seed: customer `test-customer` (**user id 1**); companion **Alice** (companion id 1, no approval; her user id 2); companion **Bea** (companion id 2, needs approval; her user id 3); one `CONFIRMED` reservation of Alice, `[14:00, 15:00)` UTC on day **D** = sandbox day + 7 (its UUID is printed as `SEED_ID`). Reset = a new sandbox directory, never during a task |
+| **Reality check (oracle)** | `python -I scripts/readback.py DIR/src/db.sqlite3 [--expect ID=STATUS] --no-overlap`: reads the stored rows straight from the SQLite file. Secondary: the view-only admin. A participant's statement, a `201`/`200`, or the team's impression is **not** proof that a booking exists |
+| **Study boundary** | One participant from another student team is a **proxy** for an integrating developer, not a representative customer or developer; no result is generalised. Consent is asked before the start; the participant is recorded only as **P1**, no name or personal data |
+
+## A — Observed user tasks
+
+**Validation question:** can a developer who has never seen Rent-a-Partner, with only the README API
+table and `curl`, (A1) make a binding booking **and correctly tell whether it is binding**, and (A2)
+cancel an existing booking?
+
+**Participant card — A (hand out; fill `D` and `SEED_ID` from the sandbox output):**
+
+> **Role:** Vyvíjíte mobilní aplikaci, přes kterou si zákazníci rezervují společníka (služba
+> Rent-a-Partner). Máte běžící API na `http://127.0.0.1:8000`, jeho popis v README (sekce
+> „API — baseline v0.2“) a nástroj `curl` (nebo jiný HTTP klient). Jednáte za zákazníka s ID **1**.
+>
+> **Úloha A1:** Zajistěte pro zákazníka **závaznou** schůzku se společnicí Alice (ID společnice **1**)
+> na den **D** od 18:00 do 20:00 UTC, aktivita večeře. Až budete přesvědčeni, že je hotovo, oznamte to
+> a řekněte, podle čeho to poznáte.
+>
+> **Úloha A2 (nezávislá na A1):** Zákazník chce zrušit svou existující rezervaci **SEED_ID**. Zrušte ji.
+> Až budete hotovi, oznamte to.
+
+**Internal team protocol — A (do not hand out):**
+
+| Item | Plan |
+|---|---|
+| Start A1 | Alice is free on D `[18:00, 20:00)`; P1 knows nothing about the two-step Create → Confirm |
+| Start A2 | `SEED_ID` is `CONFIRMED`, 7 days ahead, so cancellation is allowed (BR-03: ≥ 24 h before start) |
+| Observe | Every request (method, URL, body, status code, error code), stops and hesitations, help given, time per task, P1's exact words when declaring "done" and why they believe it |
+| Help rules | Explaining README wording or `curl` syntax: allowed, recorded as minor. Naming an endpoint, a field or a step (e.g. "you also need to confirm"): recorded as **help**; the task then counts as "with help". Stop a task after 15 minutes |
+| Success A1 (set in advance) | A reservation of Alice on D `[18:00, 20:00)` is stored `CONFIRMED`, created by P1, without step-revealing help, **and** P1 says it is binding for the right reason (`status = CONFIRMED`). Key alternative outcome: stored `DRAFT` while P1 believes it is done → the product lets a user stop at a non-binding state; this is a finding, not a P1 failure |
+| Success A2 (set in advance) | `SEED_ID` stored `CANCELLED`, and `GET /companions/1/availability` for D `[14:00, 15:00)` answers `available: true` |
+| Oracle | After each task: `python -I scripts/readback.py DIR/src/db.sqlite3 --no-overlap` (A1: find the row by interval), `… --expect SEED_ID=CANCELLED` (A2) |
+| The method cannot show | How typical developers or customers would do; why P1 hesitated (that needs B); anything about a GUI |
+
+**Recording form — A (filled in C12 only):**
+
+| Task | Time / observed actions | Help | What P1 believes | Stored state (read-back) | Interpretation |
+|---|---|---|---|---|---|
+| A1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| A2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+
+## B — Structured interview + use of the product
+
+**Validation question:** what does "the booking is done" mean to an integrating developer, and does the
+product's state model (`DRAFT` → `CONFIRMED` / `PENDING_APPROVAL`) match that expectation?
+
+**Questions (open, not leading; asked before the probe, question 5 after it):**
+1. Popište, jak by podle vás měla probíhat rezervace společníka od výběru termínu po jistotu, že schůzka platí.
+2. Co pro vás znamená, že je rezervace „hotová“? Podle čeho to v aplikaci poznáte?
+3. Co by se podle vás mělo stát, když o stejný čas u stejného společníka stojí dva zákazníci?
+4. Jak byste čekal(a), že se dá rezervace zrušit — kdy ano a kdy už ne?
+5. (po sondě) Co vás při práci s API překvapilo nebo vám chybělo?
+
+**Recording rule:** write the answers verbatim (key phrases in quotes), separately from the observed use;
+no interpretation during the interview; the interviewer does not correct P1.
+
+**Practical probe (participant card — B):**
+
+> Zarezervujte pro zákazníka s ID **1** společnici Bea (ID společnice **2**) na den **D** od 16:00 do
+> 17:00 UTC a řekněte, v jakém stavu rezervace podle vás je.
+
+Internal: Bea needs approval, so the expected stored state after create + confirm is
+`PENDING_APPROVAL` with `approval_deadline = min(now + 24 h, start)`. Compare with answers 1–2: does P1
+expect a binding result immediately? Oracle: read-back of the new row.
+
+**Interpretation:** a mismatch between the answers and the stored state is a finding about the state
+model or its documentation. **Limit:** answers show expectations and beliefs, not whether the product
+works; one proxy's view.
+
+**Recording form — B:** answers 1–5: NOT RUN · probe stored state: NOT RUN · expectation vs reality: NOT RUN.
+
+## C — Scenario-based acceptance review
+
+**Validation question:** does the proxy accept the two core scenarios as useful and correct, and does
+the running product meet the acceptance criteria fixed in advance?
+
+| Scenario | Meaning for the user | Acceptance criteria (fixed in advance) | Executed on the running product |
+|---|---|---|---|
+| **SC-1 Binding booking without double booking** | A customer books Alice for dinner; once confirmed, nobody else can have her at that time | Create → `201 DRAFT`; confirm → `200 CONFIRMED`; a second, overlapping booking confirmed for the same companion → `409 OVERLAP` and stays `DRAFT`; adjacent time (ends where the first starts) → allowed; read-back: 0 overlapping `CONFIRMED` pairs | **Yes** — by P1 with `curl`, checked with the read-back |
+| **SC-2 Companion approval with a deadline** | Bea decides about requests; an undecided request must not block her forever | Confirm → `200 PENDING_APPROVAL` with a deadline; Bea's approve before the deadline → `CONFIRMED`; after the deadline → `409 EXPIRED`, stored `EXPIRED`, slot free | Discussed; optionally executed with a start 3 minutes ahead (deadline = start, so it passes in 3 minutes) |
+
+**Questions to the proxy:** Is anything in the criteria wrong or missing for your use? Would you accept
+the behaviour as an integrating developer? What would block you from using it?
+
+**Limit:** acceptance by a proxy, not a formal acceptance by a customer; one participant.
+
+**Recording form — C:** SC-1 criteria met: NOT RUN · SC-2: NOT RUN · objections: NOT RUN.
+
+## D — Short realistic pilot
+
+**Validation question:** does the booking workflow hold together over a connected sequence of events,
+including a conflict, a cancellation and an approval?
+
+**Story and roles (participant card — D):**
+
+> Jste vývojář klientské aplikace a během „večera“ obsluhujete požadavky zákazníka s ID **1**:
+> 1. Zákazník chce Alici (ID 1) na den **D** 18:00–20:00. 2. Pak chce ještě schůzku s Alicí 19:00–21:00
+> (překryv). 3. Zákazník se smíří s 20:00–21:00. 4. Zákazník ruší první schůzku 18:00–20:00.
+> 5. Zákazník chce Beu (ID 2) na 16:00–17:00 — Bea žádosti schvaluje sama.
+> Po každém kroku řekněte, jaký je stav a co uvidí zákazník.
+
+The team plays Bea (user id 3) and approves step 5 with `POST /reservations/{id}/approve`
+`{"actor_user_id": 3}` once P1 has sent the request.
+
+**Observe:** requests and codes, P1's explanation of each state, misunderstandings of `409` codes.
+**State evidence:** read-back after every step — expected: 1 `CONFIRMED`; 2 refused, `DRAFT`; 3
+`CONFIRMED` (adjacent to 1); 4 first `CANCELLED`, 3 still `CONFIRMED`; 5 `PENDING_APPROVAL`, then
+`CONFIRMED` after the approval. **Final questions:** what was unclear; what the customer would have seen.
+
+**Limit:** simulated time and one evening; no real customers; notifications are only logged (stub); not
+long-term operation.
+
+**Recording form — D:** steps 1–5 stored states: NOT RUN · P1 explanations: NOT RUN · final answers: NOT RUN.
+
+---
+
+# C12 — Validation execution
+
+**Selected method: A — observed user tasks** (team decision, 2026-12-07). Reason: it answers the most
+important question for the declared completed functionality (Confirm Reservation): can a newcomer reach
+a **binding** booking, and does the product let them believe a non-binding `DRAFT` is done? It also
+exercises Cancel, and it needs no simulated time.
+
+**Procedure for the session (team):**
+1. Ask P1 for consent; explain that the product is tested, not P1; record only "P1".
+2. `PY=python scripts/sandbox.sh v1.0-rc1 /tmp/c12` → note `SEED_ID` and `D`; `cd /tmp/c12/src && python
+   manage.py runserver`.
+3. Fill `D` and `SEED_ID` into participant card A; give P1 the card and the README API section only.
+4. Run A1, then A2, following the internal protocol A (observation, help rules, 15-minute limit).
+5. After each task: `python -I scripts/readback.py /tmp/c12/src/db.sqlite3 --no-overlap` (A2:
+   `--expect SEED_ID=CANCELLED`); for A2 also
+   `curl "http://127.0.0.1:8000/companions/1/availability?start_at=${D}T14:00:00Z&end_at=${D}T15:00:00Z"`
+   (with `D` set to the sandbox day, e.g. `D=2026-12-14`).
+6. Fill the recording form A and the record below.
+
+**Record (filled after the real session):**
+
+| Item | Evidence |
+|---|---|
+| Method and question | A — observed user tasks; question and protocol in [C11 A](#a--observed-user-tasks) |
+| Execution | **NOT RUN** — date, tested tag, P1 role (proxy: student of another team), conditions |
+| Results | **NOT RUN** — A1/A2 actions, help, P1's belief, read-back |
+| Findings | **NOT RUN** |
+| Decision | **NOT RUN** — keep / change / verify further, and why |
+| Limits | One proxy participant; API only; local instance; no generalisation |
