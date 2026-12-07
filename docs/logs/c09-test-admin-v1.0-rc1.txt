@@ -1,0 +1,12 @@
+CR-01 acceptance tests on v1.0-rc1 (450d5e8): src/reservations/tests/test_admin.py
+date: 2026-12-07T14:04:40Z
+command: python -m pytest -p no:cacheprovider src/reservations/tests/test_admin.py -rA   (Python 3.14.5, requirements-lock.txt)
+src/ at HEAD f84c0d5 is identical to v1.0-rc1
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED src/reservations/tests/test_admin.py::test_admin_can_still_view_reservations
+PASSED src/reservations/tests/test_admin.py::test_admin_cannot_confirm_an_overlapping_reservation
+PASSED src/reservations/tests/test_admin.py::test_admin_cannot_add_a_reservation
+PASSED src/reservations/tests/test_admin.py::test_admin_cannot_delete_a_reservation
+PASSED src/reservations/tests/test_admin.py::test_admin_can_still_manage_companion_profiles
+============================== 5 passed in 2.52s ===============================

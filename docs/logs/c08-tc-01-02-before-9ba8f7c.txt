@@ -1,0 +1,37 @@
+== TC-C08-01 adjacent intervals: the second confirmation succeeds ==
+instance: rev=9ba8f7c dir=/tmp/tmp.smuyocnfgu db=/tmp/tmp.smuyocnfgu/src/db.sqlite3 server_log=/tmp/tmp.smuyocnfgu/server.log
+step 1: prepare B1 CONFIRMED [10:00, 11:00) and B2 DRAFT [11:00, 12:00) for companion Alice on 2026-12-14
+  create [10:00, 11:00): expected [201 DRAFT] actual [201 DRAFT] -> ok
+  confirm B1 (setup): expected [200 CONFIRMED] actual [200 CONFIRMED] -> ok
+  create [11:00, 12:00): expected [201 DRAFT] actual [201 DRAFT] -> ok
+step 2: independent read of the stored state
+  readback id=c02a2d8661dc4fdc970e4761b8c45655 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=09f5ffa82a5a44e89d4e9272f69f4202 companion=1 status=DRAFT [2026-12-14 11:00:00, 2026-12-14 12:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+step 3: POST /reservations/B2/confirm
+  confirm B2: expected [200 CONFIRMED] actual [200 CONFIRMED] -> ok
+step 4: independent read of the committed state
+  readback id=c02a2d8661dc4fdc970e4761b8c45655 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=09f5ffa82a5a44e89d4e9272f69f4202 companion=1 status=CONFIRMED [2026-12-14 11:00:00, 2026-12-14 12:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+== TC-C08-02 overlapping interval: the confirmation is refused ==
+instance: rev=9ba8f7c dir=/tmp/tmp.jHC89Jp8bO db=/tmp/tmp.jHC89Jp8bO/src/db.sqlite3 server_log=/tmp/tmp.jHC89Jp8bO/server.log
+step 1: prepare B1 CONFIRMED [10:00, 11:00) and B2 DRAFT [10:30, 11:30) for companion Alice on 2026-12-14
+  create [10:00, 11:00): expected [201 DRAFT] actual [201 DRAFT] -> ok
+  confirm B1 (setup): expected [200 CONFIRMED] actual [200 CONFIRMED] -> ok
+  create [10:30, 11:30): expected [201 DRAFT] actual [201 DRAFT] -> ok
+step 2: independent read of the stored state
+  readback id=17d335a28008491db8bec6fa8cf560a8 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=b88fd4a295424605b69367c8f8f68e60 companion=1 status=DRAFT [2026-12-14 10:30:00, 2026-12-14 11:30:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+step 3: POST /reservations/B2/confirm
+  confirm B2: expected [409 OVERLAP] actual [409 OVERLAP] -> ok
+step 4: independent read after the refusal
+  readback id=17d335a28008491db8bec6fa8cf560a8 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=b88fd4a295424605b69367c8f8f68e60 companion=1 status=DRAFT [2026-12-14 10:30:00, 2026-12-14 11:30:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+VERDICT PASS

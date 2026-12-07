@@ -772,7 +772,8 @@ also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion o
 | 5 | Repeat from a fresh sandbox | same result | 4 more runs (11:20:53Z – 11:21:03Z), 0 mismatches, `VERDICT PASS` each | loop over the same command |
 
 - **Postcondition / oracle:** both rows `CONFIRMED` in the SQLite file, no overlapping `CONFIRMED` pair.
-- **Verdict:** **PASS** (5 of 5 runs).
+- **Verdict:** **PASS** (5 of 5 runs). Raw output of run 1 (both TC-C08-01 and TC-C08-02):
+  [docs/logs/c08-tc-01-02-before-9ba8f7c.txt](logs/c08-tc-01-02-before-9ba8f7c.txt).
 - **Not covered:** concurrency (that is `tests/test_concurrency.py`), approval companions.
 
 ## TC-C08-02 — overlapping interval: the confirmation is refused
@@ -812,7 +813,9 @@ also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion o
 
 - **Verdict:** **FAIL, as intended for a negative control** — 3 failed, 2 passed. Steps 1–3 contradict
   BR-02 and the specified Administrator role: a superuser can store a double booking without any error.
-  This turns R-01 from a possible event into a reproduced defect, which CR-01 addresses.
+  This turns R-01 from a possible event into a reproduced defect, which CR-01 addresses. Raw output
+  (re-run 2026-12-07T14:04Z with the test file taken from `29dbbc5`):
+  [docs/logs/c08-tc-03-before-9ba8f7c.txt](logs/c08-tc-03-before-9ba8f7c.txt).
 - **Not covered:** writes through `manage.py shell` or straight into the SQLite file (out of CR-01 scope).
 
 ---
@@ -847,7 +850,7 @@ untouched (AC-01).
 
 | Test ID | Accepted oracle | Exact command / data | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|
-| New behaviour — AC-02, AC-05 | admin change of an overlapping `DRAFT` to `CONFIRMED` refused, stored row unchanged, 0 overlapping pairs (raw SQL) | `pytest src/reservations/tests/test_admin.py` (superuser `admin_client`) | `403`, `DRAFT`, 0 | `403`, `DRAFT`, 0 | **PASS** | suite run below |
+| New behaviour — AC-02, AC-05 | admin change of an overlapping `DRAFT` to `CONFIRMED` refused, stored row unchanged, 0 overlapping pairs (raw SQL) | `pytest src/reservations/tests/test_admin.py` (superuser `admin_client`) | `403`, `DRAFT`, 0 | `403`, `DRAFT`, 0 | **PASS** | [c09-test-admin-v1.0-rc1.txt](logs/c09-test-admin-v1.0-rc1.txt) |
 | New behaviour — AC-03 | admin add refused, row count unchanged | same file | `403`, 1 row | `403`, 1 row | **PASS** | suite run below |
 | New behaviour — AC-04 | admin delete refused, row stays | same file | `403`, row present | `403`, row present | **PASS** | suite run below |
 | New behaviour — AC-01 | list + detail visible; companion profile editable and stored | same file | `200`/`200`; `302`, stored | as expected | **PASS** | suite run below |
@@ -884,7 +887,8 @@ read the committed state from the SQLite file with `scripts/readback.py` (standa
   check, architecture rules, the whole suite, TC-C08-01/02). The job fails on any non-zero exit.
 - Local run of the same script, 2026-12-07T11:34:03Z, commit `450d5e8`, Python 3.14.5, Django 5.2.20,
   DRF 3.18.3, pytest 8.4.2: system check `no issues`; `No changes detected`; `Architecture rules hold`;
-  **`85 passed in 25.01s`**; TC-C08-01/02 **`VERDICT PASS`**; `== all checks passed`, exit 0.
+  **`85 passed in 25.01s`**; TC-C08-01/02 **`VERDICT PASS`**; `== all checks passed`, exit 0. Raw output:
+  [docs/logs/c09-ci-local-450d5e8.txt](logs/c09-ci-local-450d5e8.txt).
 - GitHub Actions run: **NOT RUN yet** — the branch was not on GitHub when this was written (the push from
   the working session failed: no GitHub credentials in that shell). The run result is added after the push.
 
@@ -894,7 +898,8 @@ read the committed state from the SQLite file with `scripts/readback.py` (standa
   `pip install -r requirements-lock.txt`, `migrate` (all migrations `OK`), `runserver` smoke (`GET
   /admin/login/` → `200`; availability of an unknown companion → `404`), `PY=python scripts/ci.sh` →
   `85 passed in 24.01s`, `VERDICT PASS`, exit 0. Afterwards `git status` shows only ignored files
-  (`.venv/`, `src/db.sqlite3`, `__pycache__/`): **no hidden fix, no undocumented file**.
+  (`.venv/`, `src/db.sqlite3`, `__pycache__/`): **no hidden fix, no undocumented file**. Raw output of
+  `scripts/ci.sh` in the clone: [docs/logs/c09-clean-checkout-v1.0-rc1.txt](logs/c09-clean-checkout-v1.0-rc1.txt).
 - **Limit:** not independent — same person and machine as the author, cloned from the local repository
   because the branch was not pushed yet. An independent clean checkout by Pavel Marszalek is
   **PENDING**.
@@ -931,7 +936,9 @@ repository root): `PY=… scripts/ops_c10.sh REV` — an isolated instance from 
 (its own SQLite file, never `src/db.sqlite3`), `DJANGO_DEBUG=0` (production-like: Django's default
 console logging is off when `DEBUG` is off), real HTTP, and `scripts/readback.py` as the independent
 check of the stored state. The outage is made safely on that isolated file only: `chmod 000` on the
-database file, then `chmod 644`.
+database file, then `chmod 644`. Raw output of both runs, including the full server logs:
+[docs/logs/c10-ops-before-9ba8f7c.txt](logs/c10-ops-before-9ba8f7c.txt),
+[docs/logs/c10-ops-v1.0-rc1.txt](logs/c10-ops-v1.0-rc1.txt).
 
 | Situation | Expected and actual result (`v1.0-rc1`) | How correctness was verified | What the logs show / is a log needed? |
 |---|---|---|---|

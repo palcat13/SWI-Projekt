@@ -85,7 +85,8 @@ Test cases and their executions: [C08 — Controlled Change test cases](evidence
 **Request source and concrete project need.** Our own risk register (risk
 [R-01](evidence-and-evolution.md#r-01--the-django-admin-edits-reservations-around-the-lifecycle-and-br-02),
 Security / Privacy, MEDIUM 3, action P1 of the C07–C08 status report) and decision (b) on slide 01 of the
-status report: *must BR-02 hold for the Django admin too?* Answer of the team: **yes**. BR-02 is the main
+status report: *must BR-02 hold for the Django admin too?* Answer of Tobias Janča (2026-12-07): **yes**;
+Pavel Marszalek's view is pending (see the peer review line below). BR-02 is the main
 invariant of the project (C07 part A); a booking system whose staff screen can store a double booking
 without any error does not keep the promise "one companion is never booked twice".
 
