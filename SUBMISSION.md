@@ -1,5 +1,16 @@
 # Final project submission / Závěrečné odevzdání
 
+## Work status (temporary, 2026-12-07 — delete before the final ZIP)
+
+| Part | Status | What is missing |
+|---|---|---|
+| C08 Controlled Change (CR-01) | DONE | Peer review by Pavel Marszalek (PENDING) |
+| C09 Integration, CI, release `v1.0-rc1` | DONE — decision CONDITIONAL | GitHub Actions run on the pushed branch; Pavel's code review and independent clean checkout |
+| C10 Operational situations | DONE | — |
+| C11 Validation plans A–D | DONE | — |
+| C12 Validation execution (method A) | IN PROGRESS — NOT RUN | Session with participant P1, then the record |
+| SUBMISSION.md + ZIP | IN PROGRESS | Student IDs, exercise group, location of our C06 assessment of the other team; tag `submission`; ZIP build |
+
 ## 1. Identification / Identifikace
 
 - **Project / reservation domain:** Rent-a-Partner — booking a companion (a person with their own user
