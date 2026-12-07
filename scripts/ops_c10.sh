@@ -66,7 +66,7 @@ create() {
 }
 
 eval "$(PY="$PY" "$ROOT/scripts/sandbox.sh" "$REV" "$WORK" | grep '=')"
-echo "instance: rev=$(git rev-parse --short "$REV") DJANGO_DEBUG=$DJANGO_DEBUG db=$DB log=$LOG started=$(date -u +%FT%TZ)"
+echo "instance: rev=$(git rev-parse --short "$REV^{commit}") DJANGO_DEBUG=$DJANGO_DEBUG db=$DB log=$LOG started=$(date -u +%FT%TZ)"
 start_server
 new_log_lines
 

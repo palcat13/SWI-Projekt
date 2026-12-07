@@ -5,7 +5,7 @@ PY="${PY:-python}"
 REV="${REV:-HEAD}"
 
 echo "== environment"
-echo "commit $(git rev-parse --short "$REV")"
+echo "commit $(git rev-parse --short "$REV^{commit}")"
 "$PY" -I -c 'import platform, importlib.metadata as m
 print("python", platform.python_version())
 for name in ("django", "djangorestframework", "pytest", "pytest-django"):

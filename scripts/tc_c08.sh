@@ -28,7 +28,7 @@ start_instance() {
     curl -s -o /dev/null "$BASE/admin/login/" && break
     sleep 0.1
   done
-  echo "instance: rev=$(git rev-parse --short "$REV") dir=$WORK db=$DB server_log=$WORK/server.log"
+  echo "instance: rev=$(git rev-parse --short "$REV^{commit}") dir=$WORK db=$DB server_log=$WORK/server.log"
 }
 
 post() {
