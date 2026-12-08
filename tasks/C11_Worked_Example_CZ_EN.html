@@ -1,0 +1,444 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWI C11 - Worked example: 4 ways to validate RoomBook</title><style>
+:root{--ink:#142b3e;--navy:#122f46;--accent:#007a86;--teal:#c8ebea;--muted:#526a7b;--border:#d8e5e8;--page:#f3f7f8;--white:#fff;--header:#eaf4f4;--danger:#954e2d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--page);font:17px/1.58 'Aptos','Segoe UI',Arial,sans-serif;color:var(--ink)}
+.top{background:var(--navy);color:white;position:sticky;top:0;z-index:9;border-bottom:4px solid #23b5af}.top-inner{max-width:1150px;margin:auto;padding:12px 22px;display:flex;gap:14px;align-items:center;justify-content:space-between}.top strong{letter-spacing:.6px;font-size:16px}.top a{color:#c3f4ed;text-decoration:none;font-size:14px}.top .nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lang-switch{display:flex;gap:3px;border:1px solid #456478;border-radius:8px;padding:3px}.lang-switch button{font:700 14px 'Segoe UI',Arial,sans-serif;letter-spacing:.4px;background:transparent;color:white;border:0;border-radius:5px;padding:7px 12px;cursor:pointer}.lang-switch button[aria-pressed=true]{background:#c6efe7;color:#122f46}.lang-switch button:focus-visible{outline:3px solid #ffda69}
+.shell{max-width:1135px;margin:28px auto 70px;padding:0 18px}.lang-page{display:none}.lang-page.active{display:block}.hero{border-radius:15px;background:var(--navy);color:white;overflow:hidden;padding:33px 39px 31px;position:relative;box-shadow:0 12px 30px #163c4a18}.hero:before{content:"";position:absolute;height:185px;width:185px;border-radius:999px;background:#24758640;right:-40px;top:-90px}.eyebrow{font-size:13px;letter-spacing:2px;font-weight:800;color:#bceee7;text-transform:uppercase}.hero h1{font-size:clamp(27px,3vw,39px);line-height:1.19;margin:13px 0 15px;letter-spacing:-.6px;font-weight:750;max-width:880px}.hero p{font-size:17px;max-width:900px;color:#e5f4f7;margin:0}.phase{display:flex;gap:8px;flex-wrap:wrap;margin-top:21px}.phase span{border-radius:8px;color:#dcfcf8;border:1px solid #56798a;padding:7px 11px;font-size:13px;font-weight:750;letter-spacing:.2px}
+.subnav{display:flex;gap:11px;flex-wrap:wrap;margin-top:15px;align-items:center}.subnav a{font-size:14px;font-weight:650;text-decoration:none;color:#136b75;border:1px solid #c8dfdf;border-radius:7px;padding:7px 11px;background:white}.subnav a:hover{background:#e4f6f5}.subnav .minor{font-size:13px;color:#59727b;margin-left:auto}
+.article{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:28px 42px 36px;margin-top:15px;box-shadow:0 8px 28px #0f344a0b}.article h1{display:none}.article h2{font-size:24px;color:var(--navy);letter-spacing:-.2px;border-top:1px solid #dce8e9;margin:32px 0 13px;padding-top:27px}.article h3{font-size:20px;color:#08616c;margin:25px 0 9px}.article p{margin:9px 0 13px}.article ul,.article ol{padding-left:25px;margin:11px 0 17px}.article li{margin:6px 0;padding-left:4px}.article strong{color:#0c3b50}.article code{font-size:.9em;background:#edf4f6;color:#164966;border:1px solid #e2ecef;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}.article blockquote{border-left:4px solid #1d8f93;background:#eef8f7;margin:20px 0;padding:10px 20px;border-radius:0 8px 8px 0}.article blockquote p{margin:5px 0}.article table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #d2e1e4;border-radius:8px;overflow:hidden;font-size:15px;margin:17px 0 21px}.article th{background:var(--header);color:#173d4f;text-align:left;font-size:14.5px}.article td,.article th{border-bottom:1px solid #e1ebec;border-right:1px solid #e1ebec;padding:11px 12px;vertical-align:top}.article tr:last-child td{border-bottom:0}.article td:last-child,.article th:last-child{border-right:0}.article tbody tr:nth-child(even) td{background:#f9fbfb}.article hr{border:0;border-top:1px solid #dae8ea;margin:30px 0}
+.foot{color:#5c7480;font-size:12px;margin:20px 3px}.intro-card{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 0}.intro-card div{border:1px solid #d5e6e5;background:#edf8f6;border-radius:10px;padding:14px 17px}.intro-card small{display:block;color:#52767b;font-weight:850;letter-spacing:.8px;font-size:11px;text-transform:uppercase}.intro-card b{font-size:14px;color:#19445b}
+@media(max-width:760px){body{font-size:15px}.top-inner{padding:8px 10px}.top strong{font-size:13px}.top a{font-size:12px}.top .nav{gap:5px}.shell{margin:13px auto;padding:0 9px}.hero{padding:23px 21px}.hero h1{font-size:27px}.hero p{font-size:14px}.article{padding:22px 18px}.article h2{font-size:21px}.article h3{font-size:18px}.article table{display:block;overflow-x:auto;white-space:normal;font-size:13px}.article td,.article th{min-width:135px;padding:9px}.intro-card{grid-template-columns:1fr}.subnav .minor{display:none}}
+@media print{.top,.subnav,.foot{display:none!important}body{background:white;color:black;font-size:11pt}.shell{padding:0;margin:0;max-width:none}.hero{box-shadow:none;padding:12pt 0 10pt;border-radius:0;background:white;color:#111;border-bottom:2px solid #126a74}.hero:before,.phase{display:none}.hero .eyebrow{color:#36677a}.hero h1{color:#132e45;font-size:22pt;margin:6pt 0}.hero p{color:#333;font-size:11pt}.article{box-shadow:none;border:0;padding:0;margin:0}.article h2{break-after:avoid;color:#184257;font-size:15pt}.article h3{break-after:avoid;font-size:13pt}.article table{font-size:9pt;page-break-inside:avoid}.article td,.article th{padding:6pt}.article blockquote{break-inside:avoid}.article p,.article li{orphans:3;widows:3}a{color:#1b4762;text-decoration:none}.lang-page:not(.active){display:none!important}}
+</style></head><body data-code="C11"><header class="top"><div class="top-inner"><strong>SOFTWARE ENGINEERING · C11</strong><div class="nav"><div class="lang-switch" aria-label="Jazyk / Language"><button type="button" data-switch-lang="cz" aria-pressed="true">CZ</button><button type="button" data-switch-lang="en" aria-pressed="false">EN</button></div></div></div></header><main class="shell"><section class="lang-page" data-lang="cz" lang="cs" aria-hidden="true"><div class="hero"><div class="eyebrow">VŠB-TUO · SWI 2026/27 · C11</div><h1>Ukázka: 4 metody validace produktu RoomBook</h1><p>Konkrétní společný kontext, zadání pro účastníka, interní protokol, kritéria a důkazy. Fiktivní příklad.</p><div class="phase"><span>PREPARE</span><span>A · B · C · D</span><span>REAL RESULTS ONLY IN C12</span></div></div><nav class="subnav"><a href="C11_Student_Assignment_CZ_EN.html">Zadání C11</a><a href="VALIDATION_PLAN_TEMPLATE_CZ.md">Prázdná šablona CZ</a><a href="VALIDATION_PLAN_TEMPLATE_EN.md">Šablona EN</a></nav><article class="article"><h1>Vzor: čtyři připravené metody validace jednoho systému</h1>
+<blockquote>
+<p><strong>ILUSTRATIVNÍ PŘÍKLAD, NIKOLIV SKUTEČNÝ EXPERIMENT.</strong> Všechna jména, verze a data jsou smyšlená. Níže se ukazuje <strong>příprava C11</strong>; kolonky se skutečnými pozorováními a výsledky zůstanou až do C12 prázdné. U vlastního projektu nahraďte doménu, funkce i ověřovací mechanismy svými skutečnými.</p>
+</blockquote>
+<h2>0. Společný kontext pro všechny čtyři metody</h2>
+<table>
+<thead>
+<tr>
+  <th>Položka</th>
+  <th>Vyplněný vzor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Produkt</strong></td>
+  <td><em>RoomBook</em>, fiktivní systém rezervace zasedacích místností, demonstrační build <code>demo-r1</code> (nejde o skutečný commit).</td>
+</tr>
+<tr>
+  <td><strong>Role a potřeba</strong></td>
+  <td>Administrativní pracovník potřebuje zajistit zasedací místnost pro schůzku a později ji případně zrušit.</td>
+</tr>
+<tr>
+  <td><strong>Skutečný produktový kontrakt</strong></td>
+  <td><code>Create</code> uloží <code>DRAFT</code>, teprve <code>Confirm</code> vytvoří <code>CONFIRMED</code>; <code>Cancel</code> změní platnou rezervaci na <code>CANCELLED</code>.</td>
+</tr>
+<tr>
+  <td><strong>Dostupné rozhraní</strong></td>
+  <td>Pro tento fiktivní vzor webové UI a běžná nápověda. Tým s API použije API klienta a jeho veřejnou dokumentaci, nemusí přidávat GUI.</td>
+</tr>
+<tr>
+  <td><strong>Testovací prostředí</strong></td>
+  <td>Lokální instance, bezpečný testovací účet, místnost Atlas volná 3. 12. 2026 od 10:00 do 11:00; samostatná předem potvrzená rezervace <code>R-SEED-02</code> na místnost Beta pro zrušení.</td>
+</tr>
+<tr>
+  <td><strong>Způsob ověření stavu</strong></td>
+  <td>Interní read-only dotaz na detail rezervace (<code>GET reservation by id</code> nebo ekvivalent v DB); kontrola <strong>ID, místnosti, času a stavu</strong>, nejen zprávy na obrazovce.</td>
+</tr>
+<tr>
+  <td><strong>Účastník</strong></td>
+  <td>Student z jiného týmu jako <strong>proxy</strong>. Není automaticky reprezentativní administrativní pracovník; závěr se na všechny kanceláře nezobecňuje.</td>
+</tr>
+<tr>
+  <td><strong>Reset</strong></td>
+  <td>Vrátit oddělená testovací data a dostupnost do připraveného stavu; neresetovat účastníkovi systém během úkolu.</td>
+</tr>
+</tbody>
+</table>
+<h2>A. Pozorovaná uživatelská úloha</h2>
+<p><strong>Validační otázka:</strong> Dokáže člověk, který RoomBook nezná, bez technické nápovědy dosáhnout cíle a správně pochopit, zda je rezervace závazná?</p>
+<h3>Účastnická karta - A (předat účastníkovi)</h3>
+<blockquote>
+<p><strong>Role:</strong> Zajišťujete zasedací místnosti pro kolegy. Použijte RoomBook a jeho běžnou nápovědu.</p>
+<p><strong>Úloha A1:</strong> Zajistěte místnost <strong>Atlas na 3. prosince 2026 od 10:00 do 11:00</strong>. Až budete přesvědčeni, že je hotovo, oznamte to.</p>
+<p><strong>Úloha A2 (nezávislá na A1):</strong> Zrušte již existující rezervaci <strong>R-SEED-02</strong> pro místnost Beta. Až budete hotovi, oznamte to.</p>
+</blockquote>
+<h3>Interní protokol týmu - A (nepředávat)</h3>
+<table>
+<thead>
+<tr>
+  <th>Co připravit</th>
+  <th>Konkrétní návrh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Start A1</td>
+  <td>Atlas je volný; uživatel má běžné oprávnění.</td>
+</tr>
+<tr>
+  <td>Start A2</td>
+  <td><code>R-SEED-02</code> existuje ve stavu <code>CONFIRMED</code>. Úlohy na sobě nezávisí.</td>
+</tr>
+<tr>
+  <td>Pozorování</td>
+  <td>Zapisovat důležité akce, zastavení, chyby, nápovědu, čas a přesná slova o tom, zda je hotovo.</td>
+</tr>
+<tr>
+  <td>Pravidla pomoci</td>
+  <td>Vysvětlení běžných instrukcí ano; prozrazení konkrétního tlačítka/kroku se zaznamená jako pomoc.</td>
+</tr>
+<tr>
+  <td>Předem daný úspěch A1</td>
+  <td>Existuje rezervace Atlas / daný čas / <code>CONFIRMED</code>; účastník uvede, že jde o dokončenou rezervaci. Bez navádějící pomoci. Čas je doplňková metrika.</td>
+</tr>
+<tr>
+  <td>Předem daný úspěch A2</td>
+  <td><code>R-SEED-02</code> je <code>CANCELLED</code> a podle produktu přestala blokovat dostupnost.</td>
+</tr>
+<tr>
+  <td>Oracle</td>
+  <td>V interním readbacku načíst skutečný stav odpovídajícího ID a ověřit atributy. Samotné „Saved“ či HTTP 201 nestačí.</td>
+</tr>
+<tr>
+  <td>Co metoda neprokáže</td>
+  <td>Typickou úspěšnost skutečných zaměstnanců ani příčinu případného zaváhání.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Připravený formulář záznamu, který se vyplní až při C12:</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Úloha</th>
+  <th>Čas / pozorované akce</th>
+  <th>Nápověda</th>
+  <th>Co si účastník myslí</th>
+  <th>Skutečný readback</th>
+  <th>Interpretace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A1</td>
+  <td><em>nezjištěno</em></td>
+  <td><em>nezjištěno</em></td>
+  <td><em>nezjištěno</em></td>
+  <td><strong>NOT RUN</strong></td>
+  <td><em>až po provedení</em></td>
+</tr>
+<tr>
+  <td>A2</td>
+  <td><em>nezjištěno</em></td>
+  <td><em>nezjištěno</em></td>
+  <td><em>nezjištěno</em></td>
+  <td><strong>NOT RUN</strong></td>
+  <td><em>až po provedení</em></td>
+</tr>
+</tbody>
+</table>
+<h2>B. Strukturovaný rozhovor + použití produktu</h2>
+<p><strong>Validační otázka:</strong> Co pro zamýšleného uživatele znamená „rezervace je hotová“ a odpovídá tomu způsob, jakým RoomBook zobrazuje stavy?</p>
+<h3>Připravené otázky - B (otevřené, nevodící)</h3>
+<ol>
+<li>„Jak obvykle poznáte, že máte místnost opravdu zajištěnou?“</li>
+<li>„Jaké informace potřebujete vidět, než můžete schůzku považovat za naplánovanou?“</li>
+<li>„Co byste očekávali, kdyby rezervace ještě potřebovala další krok nebo schválení?“</li>
+<li>„Co potřebujete vědět po zrušení rezervace?“</li>
+<li>„Ve kterém okamžiku byste se v podobném systému rozhodli přestat pracovat a odejít?“</li>
+</ol>
+<p><strong>Navazující sonda s produktem:</strong> „Představte si, že chcete na uvedený termín zajistit místnost Atlas. Použijte RoomBook a řekněte, kdy podle vás bylo hotovo.“ Neprozrazovat <code>Confirm</code> předem.</p>
+<p><strong>Záznam:</strong> Ke každé otázce krátký doslovný výrok a poznámka, které očekávání z něj vyplývá; <strong>odděleně</strong> pozorování při sondě a readback skutečného stavu. Názor nepřevádíme automaticky na PASS/FAIL. Neptáme se sugestivně „Matl vás nápis DRAFT?“.</p>
+<p><strong>Co lze zjistit:</strong> Uživatelskou terminologii, očekávání a případný rozpor se způsobem použití. <strong>Co nelze:</strong> Dokázat technickou správnost produktu pouhým rozhovorem či zjistit rozšíření názoru v populaci z jednoho účastníka.</p>
+<h2>C. Scénářové akceptační posouzení</h2>
+<p><strong>Validační otázka:</strong> Jsou dva důležité uživatelské scénáře přijatelné pro zamýšlené použití a je k dispozici důkaz, že je produkt skutečně zvládá?</p>
+<table>
+<thead>
+<tr>
+  <th>Scénář a uživatelský účel</th>
+  <th>Akceptační podmínka stanovená předem</th>
+  <th>Jak ověříme / jakou námitku se ptáme</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>C1 - Zajistit místo na schůzku.</strong> Uživatel má mít jistotu, že místnost je rezervovaná.</td>
+  <td>Po dokončení existuje odpovídající <code>CONFIRMED</code> rezervace; její stav je pro uživatele srozumitelný.</td>
+  <td>Účastník posoudí, zda tento výsledek pro něj znamená „hotovo“; reálně provede scénář a tým ověří stav podle ID.</td>
+</tr>
+<tr>
+  <td><strong>C2 - Zrušit schůzku a uvolnit místnost.</strong> Ostatní mají mít možnost rezervovat uvolněný čas.</td>
+  <td>Původní rezervace je <code>CANCELLED</code> a zdroj je pro příslušný interval znovu dostupný.</td>
+  <td>Účastník posoudí, zda to odpovídá očekávání; ověřit stav a dostupnost běžným rozhraním i readbackem, pokud se scénář spustí.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Připravené otázky pro proxy zadavatele:</strong> „Je to výsledek, který byste pro svůj úkol považovali za úspěch?“, „Chybí vám podstatná podmínka nebo informace?“, „Který předpoklad není jasný?“.</p>
+<p><strong>Interní evidence:</strong> souhlas/námitka/nezodpovězený předpoklad <strong>odděleně</strong> od provedení alespoň C1, očekávaného výsledku a skutečného readbacku. <strong>Výrok studenta z jiného týmu není oficiální zákaznické převzetí</strong> a jedna zkouška nepokrývá všechny případy systému.</p>
+<h2>D. Krátký pilotní provoz v realistické situaci</h2>
+<p><strong>Validační otázka:</strong> Dokáže člověk používat produkt při navazující změně pracovního plánu, nikoli jen v izolovaném kroku?</p>
+<h3>Účastnická karta - D</h3>
+<blockquote>
+<p>Jste koordinátor zasedacích místností. Připravujete schůzku v Atlasu 3. prosince 2026 v 10:00. Potřebujete si být jistí, že je místnost skutečně zajištěná. Po chvíli přijde zpráva, že se schůzka ruší. Zařiďte, aby místnost už nebyla blokována. Pracujte s běžnou nápovědou RoomBook.</p>
+</blockquote>
+<h3>Interní protokol týmu - D</h3>
+<table>
+<thead>
+<tr>
+  <th>Fáze</th>
+  <th>Co sledujeme</th>
+  <th>Ověření</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Příprava schůzky</td>
+  <td>Zda účastník najde vhodný termín a vytvoří <strong>závaznou</strong> rezervaci.</td>
+  <td>ID a <code>CONFIRMED</code> u správné místnosti/času.</td>
+</tr>
+<tr>
+  <td>Změna situace</td>
+  <td>Zda uživatel rozumí tomu, co změna vyžaduje, a může rezervaci zrušit bez vývojářské pomoci.</td>
+  <td>Původní ID má <code>CANCELLED</code>.</td>
+</tr>
+<tr>
+  <td>Kontrola dostupnosti</td>
+  <td>Zda se termín po zrušení jeví jako volný a participant to dokáže zjistit běžným způsobem.</td>
+  <td>Dostupnost + stav původního ID.</td>
+</tr>
+<tr>
+  <td>Debrief</td>
+  <td>„Kde jste si museli něco domyslet?“, „Co by vám v běžném pracovním dni chybělo?“</td>
+  <td>Oddělit výrok uživatele od ověřeného technického výsledku.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Předpoklady:</strong> Bezpečná testovací instance, běžné uživatelské instrukce, připravená volná místnost, orientačně 15–20 minut. <strong>Omezení:</strong> Jde o krátkou simulaci, nikoli skutečné nasazení do provozu; nelze z ní vyvozovat spolehlivost, kapacitu nebo dlouhodobou kvalitu produktu.</p>
+<h2>Jak poznáme kvalitní C11</h2>
+<p><strong>Přijatelné:</strong> Jedna společná hlavička + čtyři konkrétní protokoly odpovídající existujícímu softwaru, předem stanovená kritéria / pravidla interpretace, samostatné účastnické karty, připravené formuláře a nezávislá kontrola tvrzených výsledků.</p>
+<p><strong>Nedostatečné:</strong> „Uděláme rozhovor, zeptáme se na spokojenost, provedeme test a systém by měl fungovat.“ Chybí skutečné otázky, podmínky, důkazy i hranice závěru.</p>
+<p><strong>Při použití AI:</strong> Nehodnotíme rychlost generování textu. Tým musí dokázat vysvětlit, proč je každá metoda vhodná, které funkce skutečně existují, jak má výsledek ověřit a co z jednoho účastníka nesmí vyvozovat.</p>
+</article><div class="foot">SWI · C11 · Studentský materiál · CZ/EN</div></section><section class="lang-page" data-lang="en" lang="en" aria-hidden="true"><div class="hero"><div class="eyebrow">VŠB-TUO · SWI 2026/27 · C11</div><h1>Worked example: 4 ways to validate RoomBook</h1><p>Concrete setup, participant card, private protocol, criteria and evidence. Entirely fictional example.</p><div class="phase"><span>PREPARE</span><span>A · B · C · D</span><span>REAL RESULTS ONLY IN C12</span></div></div><nav class="subnav"><a href="C11_Student_Assignment_CZ_EN.html">C11 assignment</a><a href="VALIDATION_PLAN_TEMPLATE_CZ.md">Template CZ</a><a href="VALIDATION_PLAN_TEMPLATE_EN.md">Template EN</a></nav><article class="article"><h1>Worked example: four prepared validation methods for one product</h1>
+<blockquote>
+<p><strong>FICTIONAL TEACHING EXAMPLE, NOT A REAL STUDY.</strong> Names, build identifiers and observations are illustrative. This shows the <strong>C11 plan</strong>, not execution. Leave actual observations blank until C12. Adapt the domain, product behavior and evidence mechanism to your real project.</p>
+</blockquote>
+<h2>0. Shared context (write once)</h2>
+<table>
+<thead>
+<tr>
+  <th>Item</th>
+  <th>Completed example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>Product</strong></td>
+  <td>Fictional <em>RoomBook</em> meeting-room reservation system, demo build <code>demo-r1</code> (not a real commit).</td>
+</tr>
+<tr>
+  <td><strong>User and purpose</strong></td>
+  <td>An office coordinator needs to secure a meeting room and later cancel it when plans change.</td>
+</tr>
+<tr>
+  <td><strong>Actual product contract</strong></td>
+  <td><code>Create</code> persists <code>DRAFT</code>; only <code>Confirm</code> yields <code>CONFIRMED</code>; <code>Cancel</code> yields <code>CANCELLED</code>.</td>
+</tr>
+<tr>
+  <td><strong>Supported interface</strong></td>
+  <td>Fictional web UI with ordinary help. An API-only team uses its documented API client; no new GUI required.</td>
+</tr>
+<tr>
+  <td><strong>Fixture</strong></td>
+  <td>Safe local test instance; Atlas available on 3 December 2026, 10:00–11:00. Separate seeded <code>CONFIRMED</code> booking <code>R-SEED-02</code> for room Beta can be cancelled.</td>
+</tr>
+<tr>
+  <td><strong>Outcome verification</strong></td>
+  <td>Private read-only reservation detail (<code>GET reservation by id</code>, or DB equivalent), checking <strong>ID, room, time and state</strong>, not a screen toast.</td>
+</tr>
+<tr>
+  <td><strong>Participant</strong></td>
+  <td>Student from another team as a <strong>proxy</strong>, not automatically a representative office worker.</td>
+</tr>
+<tr>
+  <td><strong>Reset</strong></td>
+  <td>Restore isolated seed data and availability between experiments; never reset during a user's task.</td>
+</tr>
+</tbody>
+</table>
+<h2>A. Observed user tasks</h2>
+<p><strong>Validation question:</strong> Can a first-time user accomplish the business goal independently and correctly tell whether the booking is final?</p>
+<h3>Participant card - A (show to participant)</h3>
+<blockquote>
+<p><strong>Role:</strong> You arrange meeting rooms for colleagues. Use RoomBook and its normal help.</p>
+<p><strong>Task A1:</strong> Secure <strong>Atlas on 3 December 2026, 10:00–11:00</strong>. Tell us when you believe you are done.</p>
+<p><strong>Task A2 (independent):</strong> Cancel existing booking <strong>R-SEED-02</strong> for room Beta. Tell us when you are done.</p>
+</blockquote>
+<h3>Internal team protocol - A (private)</h3>
+<table>
+<thead>
+<tr>
+  <th>Prepare</th>
+  <th>Completed draft</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Setup A1</td>
+  <td>Atlas is available and user has normal access.</td>
+</tr>
+<tr>
+  <td>Setup A2</td>
+  <td><code>R-SEED-02</code> exists as <code>CONFIRMED</code>; A1 and A2 must not depend on each other.</td>
+</tr>
+<tr>
+  <td>Observe</td>
+  <td>Important actions, pauses, errors, help, elapsed time and the participant's own completion statement.</td>
+</tr>
+<tr>
+  <td>Help rule</td>
+  <td>Clarifying normal instructions is allowed; revealing a solution step is recorded as assistance.</td>
+</tr>
+<tr>
+  <td>Predeclared success A1</td>
+  <td>Correct Atlas/time booking reaches <code>CONFIRMED</code>; participant understands it is final; no directing assistance. Time is supplementary.</td>
+</tr>
+<tr>
+  <td>Predeclared success A2</td>
+  <td><code>R-SEED-02</code> is <code>CANCELLED</code> and no longer blocks the slot.</td>
+</tr>
+<tr>
+  <td>Independent oracle</td>
+  <td>Privately inspect matching reservation ID and properties. A <code>Saved</code> toast or HTTP 201 is insufficient.</td>
+</tr>
+<tr>
+  <td>Cannot conclude</td>
+  <td>Population success rate or the actual cause of any observed difficulty.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Blank observation record, completed only in C12:</strong></p>
+<table>
+<thead>
+<tr>
+  <th>Task</th>
+  <th>Actions / time</th>
+  <th>Assistance</th>
+  <th>Participant belief</th>
+  <th>Actual readback</th>
+  <th>Interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A1</td>
+  <td><em>not observed</em></td>
+  <td><em>not observed</em></td>
+  <td><em>not observed</em></td>
+  <td><strong>NOT RUN</strong></td>
+  <td><em>after execution</em></td>
+</tr>
+<tr>
+  <td>A2</td>
+  <td><em>not observed</em></td>
+  <td><em>not observed</em></td>
+  <td><em>not observed</em></td>
+  <td><strong>NOT RUN</strong></td>
+  <td><em>after execution</em></td>
+</tr>
+</tbody>
+</table>
+<h2>B. Structured interview + real use</h2>
+<p><strong>Validation question:</strong> What does a final booking mean to the intended user, and does RoomBook's workflow communicate that meaning?</p>
+<p><strong>Five prepared, non-leading questions:</strong></p>
+<ol>
+<li>“How do you normally know that a meeting room is securely booked?”</li>
+<li>“What information do you need before considering a meeting organized?”</li>
+<li>“What would you expect if the reservation still required another step or approval?”</li>
+<li>“What information do you need after cancelling a booking?”</li>
+<li>“At what point would you stop interacting with a booking system and leave?”</li>
+</ol>
+<p><strong>Product probe:</strong> “Imagine you need Atlas for the indicated meeting. Use RoomBook and tell us when you believe the job is finished.” Do not reveal <code>Confirm</code> in advance.</p>
+<p><strong>Record:</strong> Short verbatim responses plus the expectations they suggest; separately, product actions and independent final-state readback. Do not turn opinions into pass/fail technical outcomes. Avoid leading questions such as “Was DRAFT confusing?”.</p>
+<p><strong>Can establish:</strong> Language, expectations and observed mismatches. <strong>Cannot establish:</strong> Technical completion from interview alone or how common an expectation is across all users.</p>
+<h2>C. Scenario-based acceptance review</h2>
+<p><strong>Validation question:</strong> Are the outcomes of two meaningful user scenarios acceptable for intended use, and is there actual product evidence for at least one?</p>
+<table>
+<thead>
+<tr>
+  <th>Scenario and user purpose</th>
+  <th>Predeclared acceptance condition</th>
+  <th>Evidence and stakeholder challenge</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>C1 - Secure a room.</strong> User must know a meeting room is reserved.</td>
+  <td>A correct <code>CONFIRMED</code> booking exists and its finality is clear to the user.</td>
+  <td>Proxy participant checks whether the result matches the job; execute and independently verify the state.</td>
+</tr>
+<tr>
+  <td><strong>C2 - Cancel and free the room.</strong> The time should become available again.</td>
+  <td>Previous booking becomes <code>CANCELLED</code> and no longer occupies the slot.</td>
+  <td>Proxy participant reviews expectation; execute if selected and inspect booking state plus availability.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Questions for proxy stakeholder:</strong> “Would you consider this outcome successful for the job?”, “What essential condition or information is missing?”, “Which assumption is unclear?”.</p>
+<p><strong>Private evidence record:</strong> Separate stakeholder comment/objection, missing assumption, actually executed scenario, expected outcome and independent readback. A student acting as stakeholder <strong>does not provide formal customer acceptance</strong>; a single trial covers a narrow scope.</p>
+<h2>D. Short realistic pilot</h2>
+<p><strong>Validation question:</strong> Can someone use the product through a connected change of plans rather than an isolated test action?</p>
+<h3>Participant card - D</h3>
+<blockquote>
+<p>You coordinate meeting rooms. Arrange Atlas for a meeting on 3 December 2026 at 10:00 and make sure it is actually reserved. Then you learn the meeting has been cancelled. Make the slot available again. Use ordinary RoomBook documentation.</p>
+</blockquote>
+<h3>Private team protocol - D</h3>
+<table>
+<thead>
+<tr>
+  <th>Stage</th>
+  <th>Observe</th>
+  <th>Verify</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Book meeting</td>
+  <td>Can participant find the slot and secure a final booking?</td>
+  <td>Matching ID, time and <code>CONFIRMED</code> status.</td>
+</tr>
+<tr>
+  <td>Change of plans</td>
+  <td>Can they cancel without developer coaching?</td>
+  <td>Same ID reaches <code>CANCELLED</code>.</td>
+</tr>
+<tr>
+  <td>Availability check</td>
+  <td>Can they establish that the slot is free?</td>
+  <td>Normal availability response and state readback.</td>
+</tr>
+<tr>
+  <td>Debrief</td>
+  <td>“Where did you have to guess?”, “What would you need in a real workday?”</td>
+  <td>Keep user comments separate from technical facts.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Assumptions:</strong> Safe local instance, normal instructions, available room, around 15–20 minutes. <strong>Limit:</strong> This is a short simulation, not a genuine production field study; it cannot establish long-term reliability or capacity.</p>
+<h2>What counts as quality C11 work</h2>
+<p><strong>Acceptable:</strong> One shared setup plus four product-specific protocols, predeclared criteria / interpretation, separate participant materials, blank observation records and a way to independently check every technical claim.</p>
+<p><strong>Insufficient:</strong> “We will interview users, ask about satisfaction, perform a test, and hope the system works.” No actual questions, setup, evidence or limitations.</p>
+<p><strong>With AI:</strong> We are not assessing how quickly text was generated. The team must explain the choice of method, what the product actually implements, how an outcome will be checked and what cannot be concluded from one participant.</p>
+</article><div class="foot">SWI · C11 · Student material · CZ/EN</div></section></main><script>
+(function(){
+ const buttons=[...document.querySelectorAll('[data-switch-lang]')];
+ const pages=[...document.querySelectorAll('.lang-page')];
+ function choose(lang){
+  for(const page of pages){const on=page.dataset.lang===lang;page.classList.toggle('active',on);page.setAttribute('aria-hidden',String(!on));}
+  for(const b of buttons){b.setAttribute('aria-pressed',String(b.dataset.switchLang===lang));}
+  document.documentElement.lang=lang==='cz'?'cs':'en';
+  document.title=(lang==='cz'?'SWI Cvičení':'SWI Exercise')+' - '+document.body.dataset.code;
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.switchLang)));
+ choose('cz');
+})();
+</script></body></html>

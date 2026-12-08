@@ -1,0 +1,179 @@
+2026-12-07 11:36:06,768 INFO reservations.notifications notification reservation.confirmed for reservation d75848dc-77f8-429a-b323-1e3ed3dbe258
+instance: rev=3d5365f DJANGO_DEBUG=0 db=/tmp/claude-1000/s/947090794739/scratchpad/tmp.lcpUSLjrCX/src/db.sqlite3 log=/tmp/claude-1000/s/947090794739/scratchpad/tmp.lcpUSLjrCX/server.log started=2026-12-07T11:36:06Z
+  -- server log lines 1..11:
+  | Performing system checks...
+  | 
+  | System check identified no issues (0 silenced).
+  | December 07, 2026 - 11:36:06
+  | Django version 5.2.20, using settings 'config.settings'
+  | Starting development server at http://127.0.0.1:8766/
+  | Quit the server with CONTROL-C.
+  | 
+  | WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+  | For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+  | [07/Dec/2026 11:36:07] "GET /admin/login/ HTTP/1.1" 200 4160
+== S1 successful operation: create + confirm [10:00, 11:00) ==
+  confirm -> HTTP 200 status=CONFIRMED   (expected 200 CONFIRMED)
+  readback id=6ffff863081044bdac58f72ec14ea92e companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 12..14:
+  | [07/Dec/2026 11:36:07] "POST /reservations HTTP/1.1" 201 62
+  | 2026-12-07 11:36:07,084 INFO reservations.notifications notification reservation.confirmed for reservation 6ffff863-0810-44bd-ac58-f72ec14ea92e
+  | [07/Dec/2026 11:36:07] "POST /reservations/6ffff863-0810-44bd-ac58-f72ec14ea92e/confirm HTTP/1.1" 200 91
+== S2 refused collision: create + confirm [10:30, 11:30) ==
+  confirm -> HTTP 409 error=OVERLAP   (expected 409 OVERLAP)
+  readback id=6ffff863081044bdac58f72ec14ea92e companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=dbb7c316acf748a6ada75b3c5aa6d166 companion=1 status=DRAFT [2026-12-14 10:30:00, 2026-12-14 11:30:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 15..16:
+  | [07/Dec/2026 11:36:07] "POST /reservations HTTP/1.1" 201 62
+  | [07/Dec/2026 11:36:07] "POST /reservations/dbb7c316-acf7-48a6-ada7-5b3c5aa6d166/confirm HTTP/1.1" 409 80
+== S3 technical failure: database file made unreadable, then restored ==
+  readback id=cadac8ed1ec647668b82cb68a60f1eb9 companion=1 status=DRAFT [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback RESULT OK
+  -- server log lines 17..17:
+  | [07/Dec/2026 11:36:07] "POST /reservations HTTP/1.1" 201 62
+  outage start 2026-12-07T11:36:07Z: chmod 000 /tmp/claude-1000/s/947090794739/scratchpad/tmp.lcpUSLjrCX/src/db.sqlite3
+  confirm during outage -> HTTP 500 body=(non-JSON body)   (expected: a server error, no state change)
+  -- server log lines 18..117:
+  | 2026-12-07 11:36:07,268 ERROR django.request Internal Server Error: /reservations/cadac8ed-1ec6-4766-8b82-cb68a60f1eb9/confirm
+  | Traceback (most recent call last):
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection
+  |     self.connect()
+  |     ~~~~~~~~~~~~^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/utils/asyncio.py", line 26, in inner
+  |     return func(*args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/base/base.py", line 256, in connect
+  |     self.connection = self.get_new_connection(conn_params)
+  |                       ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/utils/asyncio.py", line 26, in inner
+  |     return func(*args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/sqlite3/base.py", line 206, in get_new_connection
+  |     conn = Database.connect(**conn_params)
+  | sqlite3.OperationalError: unable to open database file
+  | 
+  | The above exception was the direct cause of the following exception:
+  | 
+  | Traceback (most recent call last):
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/core/handlers/exception.py", line 55, in inner
+  |     response = get_response(request)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/core/handlers/base.py", line 197, in _get_response
+  |     response = wrapped_callback(request, *callback_args, **callback_kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/views/decorators/csrf.py", line 65, in _view_wrapper
+  |     return view_func(request, *args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/views/generic/base.py", line 105, in view
+  |     return self.dispatch(request, *args, **kwargs)
+  |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/views.py", line 526, in dispatch
+  |     response = self.handle_exception(exc)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/views.py", line 474, in handle_exception
+  |     self.raise_uncaught_exception(exc)
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/views.py", line 485, in raise_uncaught_exception
+  |     raise exc
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/views.py", line 523, in dispatch
+  |     response = handler(request, *args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/tmp.lcpUSLjrCX/src/reservations/views.py", line 75, in post
+  |     actor = actor_or_error(request)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/tmp.lcpUSLjrCX/src/reservations/views.py", line 33, in actor_or_error
+  |     serializer.is_valid(raise_exception=True)
+  |     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/serializers.py", line 225, in is_valid
+  |     self._validated_data = self.run_validation(self.initial_data)
+  |                            ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/serializers.py", line 456, in run_validation
+  |     value = self.to_internal_value(data)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/serializers.py", line 513, in to_internal_value
+  |     validated_value = field.run_validation(primitive_value)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/relations.py", line 155, in run_validation
+  |     return super().run_validation(data)
+  |            ~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/fields.py", line 533, in run_validation
+  |     value = self.to_internal_value(data)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/rest_framework/relations.py", line 259, in to_internal_value
+  |     return queryset.get(pk=data)
+  |            ~~~~~~~~~~~~^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/models/query.py", line 631, in get
+  |     num = len(clone)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/models/query.py", line 368, in __len__
+  |     self._fetch_all()
+  |     ~~~~~~~~~~~~~~~^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/models/query.py", line 1954, in _fetch_all
+  |     self._result_cache = list(self._iterable_class(self))
+  |                          ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/models/query.py", line 93, in __iter__
+  |     results = compiler.execute_sql(
+  |         chunked_fetch=self.chunked_fetch, chunk_size=self.chunk_size
+  |     )
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/models/sql/compiler.py", line 1621, in execute_sql
+  |     cursor = self.connection.cursor()
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/utils/asyncio.py", line 26, in inner
+  |     return func(*args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/base/base.py", line 320, in cursor
+  |     return self._cursor()
+  |            ~~~~~~~~~~~~^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/base/base.py", line 296, in _cursor
+  |     self.ensure_connection()
+  |     ~~~~~~~~~~~~~~~~~~~~~~^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/utils/asyncio.py", line 26, in inner
+  |     return func(*args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/base/base.py", line 278, in ensure_connection
+  |     with self.wrap_database_errors:
+  |          ^^^^^^^^^^^^^^^^^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/utils.py", line 91, in __exit__
+  |     raise dj_exc_value.with_traceback(traceback) from exc_value
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/base/base.py", line 279, in ensure_connection
+  |     self.connect()
+  |     ~~~~~~~~~~~~^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/utils/asyncio.py", line 26, in inner
+  |     return func(*args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/base/base.py", line 256, in connect
+  |     self.connection = self.get_new_connection(conn_params)
+  |                       ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/utils/asyncio.py", line 26, in inner
+  |     return func(*args, **kwargs)
+  |   File "/tmp/claude-1000/s/947090794739/scratchpad/venv314/lib/python3.14/site-packages/django/db/backends/sqlite3/base.py", line 206, in get_new_connection
+  |     conn = Database.connect(**conn_params)
+  | django.db.utils.OperationalError: unable to open database file
+  | [07/Dec/2026 11:36:07] "POST /reservations/cadac8ed-1ec6-4766-8b82-cb68a60f1eb9/confirm HTTP/1.1" 500 145
+  outage end 2026-12-07T11:36:07Z: chmod 644 /tmp/claude-1000/s/947090794739/scratchpad/tmp.lcpUSLjrCX/src/db.sqlite3
+  outcome unknown to the client -> read the stored state before any retry:
+  readback id=cadac8ed1ec647668b82cb68a60f1eb9 companion=1 status=DRAFT [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback RESULT OK
+  confirm after recovery -> HTTP 200 status=CONFIRMED   (expected 200 CONFIRMED)
+  readback id=6ffff863081044bdac58f72ec14ea92e companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=cadac8ed1ec647668b82cb68a60f1eb9 companion=1 status=CONFIRMED [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 118..119:
+  | 2026-12-07 11:36:07,329 INFO reservations.notifications notification reservation.confirmed for reservation cadac8ed-1ec6-4766-8b82-cb68a60f1eb9
+  | [07/Dec/2026 11:36:07] "POST /reservations/cadac8ed-1ec6-4766-8b82-cb68a60f1eb9/confirm HTTP/1.1" 200 91
+== S4 restart: stop the server, start it again on the same database ==
+  stopped 2026-12-07T11:36:07Z (SIGTERM)
+  -- server log: no new lines
+  started 2026-12-07T11:36:07Z
+  readback id=6ffff863081044bdac58f72ec14ea92e companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=cadac8ed1ec647668b82cb68a60f1eb9 companion=1 status=CONFIRMED [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  next operation, cancel S3 -> HTTP 200 status=CANCELLED   (expected 200 CANCELLED)
+  readback id=6ffff863081044bdac58f72ec14ea92e companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=cadac8ed1ec647668b82cb68a60f1eb9 companion=1 status=CANCELLED [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 120..132:
+  | Performing system checks...
+  | 
+  | System check identified no issues (0 silenced).
+  | December 07, 2026 - 11:36:07
+  | Django version 5.2.20, using settings 'config.settings'
+  | Starting development server at http://127.0.0.1:8766/
+  | Quit the server with CONTROL-C.
+  | 
+  | WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+  | For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+  | [07/Dec/2026 11:36:07] "GET /admin/login/ HTTP/1.1" 200 4160
+  | 2026-12-07 11:36:07,762 INFO reservations.notifications notification reservation.cancelled for reservation cadac8ed-1ec6-4766-8b82-cb68a60f1eb9
+  | [07/Dec/2026 11:36:07] "POST /reservations/cadac8ed-1ec6-4766-8b82-cb68a60f1eb9/cancel HTTP/1.1" 200 91

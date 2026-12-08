@@ -7,11 +7,15 @@ transaction) → **C05 Approval Policy** (the deadline rule, BR-02 checked again
 (touching intervals pass, overlap is refused, a real race has exactly one winner) → **C06** (what the
 assessors found and what we decided).
 
+*Note 2026-12-08: this is the review as presented at CP1, kept unchanged apart from dated notes. The
+admin bypass it describes (step 5, R-01) was closed after CP1 by CR-01 — the reservation admin is
+view-only since `29dbbc5` ([C08](intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02)).*
+
 ## Reporting baseline
 
 | Item | Value |
 |---|---|
-| **Reporting baseline** | tag **`c08-review`**, content commit `8eaeb40`, 2026-11-09 (the tag points at the follow-up commit that only records this hash in parts A, B and C) — one baseline for part A, part B (risk register) and part C (`docs/c08-project-status.pptx`) |
+| **Reporting baseline** | tag **`c08-review`**, content commit `8eaeb40`, 2026-11-09 (the tag points at the follow-up commit that only records this hash in parts A, B and C; *correction 2026-12-08: the tag was created on 2026-12-07 and points at `9ba8f7c`, which differs from that follow-up `208a948` only by the final version of the presented PPTX; the code is `8eaeb40` in both*) — one baseline for part A, part B (risk register) and part C (`docs/c08-project-status.pptx`) |
 | **C06 assessed baseline** | commit `51111fa` (assessed by Office Reservation System, 2026-10-22) |
 | **Old → new** | `git diff --stat 51111fa c08-review -- src scripts/check_architecture.py requirements.txt pytest.ini` is empty (checked against `8eaeb40`): code, tests, checker, dependencies and pytest configuration are the same as in the assessed baseline. No C06 finding was fixed in code, because none is a nonconformity ([step 5](#step-5--c06-findings-and-our-decision)) |
 | **Environment** | Python 3.14.7, Django 5.2.18, DRF 3.18.3, pytest 8.4.2 |

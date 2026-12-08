@@ -1,0 +1,76 @@
+instance: rev=9ba8f7c DJANGO_DEBUG=0 db=/tmp/claude-1000/s/947090794739/scratchpad/tmp.zNfUbYnO8j/src/db.sqlite3 log=/tmp/claude-1000/s/947090794739/scratchpad/tmp.zNfUbYnO8j/server.log started=2026-12-07T11:19:08Z
+  -- server log lines 1..11:
+  | Performing system checks...
+  | 
+  | System check identified no issues (0 silenced).
+  | December 07, 2026 - 11:19:08
+  | Django version 5.2.17, using settings 'config.settings'
+  | Starting development server at http://127.0.0.1:8766/
+  | Quit the server with CONTROL-C.
+  | 
+  | WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+  | For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+  | [07/Dec/2026 11:19:08] "GET /admin/login/ HTTP/1.1" 200 4160
+== S1 successful operation: create + confirm [10:00, 11:00) ==
+  confirm -> HTTP 200 status=CONFIRMED   (expected 200 CONFIRMED)
+  readback id=55cb598c4ad6432b88ff3729a0bb2012 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 12..13:
+  | [07/Dec/2026 11:19:08] "POST /reservations HTTP/1.1" 201 62
+  | [07/Dec/2026 11:19:08] "POST /reservations/55cb598c-4ad6-432b-88ff-3729a0bb2012/confirm HTTP/1.1" 200 91
+== S2 refused collision: create + confirm [10:30, 11:30) ==
+  confirm -> HTTP 409 error=OVERLAP   (expected 409 OVERLAP)
+  readback id=55cb598c4ad6432b88ff3729a0bb2012 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=245d5105e49843f8a641d23a7f2f7c53 companion=1 status=DRAFT [2026-12-14 10:30:00, 2026-12-14 11:30:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 14..15:
+  | [07/Dec/2026 11:19:08] "POST /reservations HTTP/1.1" 201 62
+  | [07/Dec/2026 11:19:08] "POST /reservations/245d5105-e498-43f8-a641-d23a7f2f7c53/confirm HTTP/1.1" 409 80
+== S3 technical failure: database file made unreadable, then restored ==
+  readback id=23ae1a9b3634414ba98364b827ed75c9 companion=1 status=DRAFT [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback RESULT OK
+  -- server log lines 16..16:
+  | [07/Dec/2026 11:19:08] "POST /reservations HTTP/1.1" 201 62
+  outage start 2026-12-07T11:19:09Z: chmod 000 /tmp/claude-1000/s/947090794739/scratchpad/tmp.zNfUbYnO8j/src/db.sqlite3
+  confirm during outage -> HTTP 500 body=(non-JSON body)   (expected: a server error, no state change)
+  -- server log lines 17..17:
+  | [07/Dec/2026 11:19:09] "POST /reservations/23ae1a9b-3634-414b-a983-64b827ed75c9/confirm HTTP/1.1" 500 145
+  outage end 2026-12-07T11:19:09Z: chmod 644 /tmp/claude-1000/s/947090794739/scratchpad/tmp.zNfUbYnO8j/src/db.sqlite3
+  outcome unknown to the client -> read the stored state before any retry:
+  readback id=23ae1a9b3634414ba98364b827ed75c9 companion=1 status=DRAFT [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback RESULT OK
+  confirm after recovery -> HTTP 200 status=CONFIRMED   (expected 200 CONFIRMED)
+  readback id=55cb598c4ad6432b88ff3729a0bb2012 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=23ae1a9b3634414ba98364b827ed75c9 companion=1 status=CONFIRMED [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 18..18:
+  | [07/Dec/2026 11:19:09] "POST /reservations/23ae1a9b-3634-414b-a983-64b827ed75c9/confirm HTTP/1.1" 200 91
+== S4 restart: stop the server, start it again on the same database ==
+  stopped 2026-12-07T11:19:09Z (SIGTERM)
+  -- server log lines 19..18:
+  started 2026-12-07T11:19:09Z
+  readback id=55cb598c4ad6432b88ff3729a0bb2012 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=23ae1a9b3634414ba98364b827ed75c9 companion=1 status=CONFIRMED [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  next operation, cancel S3 -> HTTP 200 status=CANCELLED   (expected 200 CANCELLED)
+  readback id=55cb598c4ad6432b88ff3729a0bb2012 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=23ae1a9b3634414ba98364b827ed75c9 companion=1 status=CANCELLED [2026-12-14 12:00:00, 2026-12-14 13:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+  -- server log lines 19..30:
+  | Performing system checks...
+  | 
+  | System check identified no issues (0 silenced).
+  | December 07, 2026 - 11:19:09
+  | Django version 5.2.17, using settings 'config.settings'
+  | Starting development server at http://127.0.0.1:8766/
+  | Quit the server with CONTROL-C.
+  | 
+  | WARNING: This is a development server. Do not use it in a production setting. Use a production WSGI or ASGI server instead.
+  | For more information on production servers see: https://docs.djangoproject.com/en/5.2/howto/deployment/
+  | [07/Dec/2026 11:19:09] "GET /admin/login/ HTTP/1.1" 200 4160
+  | [07/Dec/2026 11:19:09] "POST /reservations/23ae1a9b-3634-414b-a983-64b827ed75c9/cancel HTTP/1.1" 200 91

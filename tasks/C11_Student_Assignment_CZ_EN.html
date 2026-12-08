@@ -1,0 +1,144 @@
+<!doctype html><html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SWI C11 - C11 - Prepare all four validation approaches</title><style>
+:root{--ink:#142b3e;--navy:#122f46;--accent:#007a86;--teal:#c8ebea;--muted:#526a7b;--border:#d8e5e8;--page:#f3f7f8;--white:#fff;--header:#eaf4f4;--danger:#954e2d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--page);font:17px/1.58 'Aptos','Segoe UI',Arial,sans-serif;color:var(--ink)}
+.top{background:var(--navy);color:white;position:sticky;top:0;z-index:9;border-bottom:4px solid #23b5af}.top-inner{max-width:1150px;margin:auto;padding:12px 22px;display:flex;gap:14px;align-items:center;justify-content:space-between}.top strong{letter-spacing:.6px;font-size:16px}.top a{color:#c3f4ed;text-decoration:none;font-size:14px}.top .nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lang-switch{display:flex;gap:3px;border:1px solid #456478;border-radius:8px;padding:3px}.lang-switch button{font:700 14px 'Segoe UI',Arial,sans-serif;letter-spacing:.4px;background:transparent;color:white;border:0;border-radius:5px;padding:7px 12px;cursor:pointer}.lang-switch button[aria-pressed=true]{background:#c6efe7;color:#122f46}.lang-switch button:focus-visible{outline:3px solid #ffda69}
+.shell{max-width:1135px;margin:28px auto 70px;padding:0 18px}.lang-page{display:none}.lang-page.active{display:block}.hero{border-radius:15px;background:var(--navy);color:white;overflow:hidden;padding:33px 39px 31px;position:relative;box-shadow:0 12px 30px #163c4a18}.hero:before{content:"";position:absolute;height:185px;width:185px;border-radius:999px;background:#24758640;right:-40px;top:-90px}.eyebrow{font-size:13px;letter-spacing:2px;font-weight:800;color:#bceee7;text-transform:uppercase}.hero h1{font-size:clamp(27px,3vw,39px);line-height:1.19;margin:13px 0 15px;letter-spacing:-.6px;font-weight:750;max-width:880px}.hero p{font-size:17px;max-width:900px;color:#e5f4f7;margin:0}.phase{display:flex;gap:8px;flex-wrap:wrap;margin-top:21px}.phase span{border-radius:8px;color:#dcfcf8;border:1px solid #56798a;padding:7px 11px;font-size:13px;font-weight:750;letter-spacing:.2px}
+.subnav{display:flex;gap:11px;flex-wrap:wrap;margin-top:15px;align-items:center}.subnav a{font-size:14px;font-weight:650;text-decoration:none;color:#136b75;border:1px solid #c8dfdf;border-radius:7px;padding:7px 11px;background:white}.subnav a:hover{background:#e4f6f5}.subnav .minor{font-size:13px;color:#59727b;margin-left:auto}
+.article{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:28px 42px 36px;margin-top:15px;box-shadow:0 8px 28px #0f344a0b}.article h1{display:none}.article h2{font-size:24px;color:var(--navy);letter-spacing:-.2px;border-top:1px solid #dce8e9;margin:32px 0 13px;padding-top:27px}.article h3{font-size:20px;color:#08616c;margin:25px 0 9px}.article p{margin:9px 0 13px}.article ul,.article ol{padding-left:25px;margin:11px 0 17px}.article li{margin:6px 0;padding-left:4px}.article strong{color:#0c3b50}.article code{font-size:.9em;background:#edf4f6;color:#164966;border:1px solid #e2ecef;border-radius:4px;padding:1px 5px;overflow-wrap:anywhere}.article blockquote{border-left:4px solid #1d8f93;background:#eef8f7;margin:20px 0;padding:10px 20px;border-radius:0 8px 8px 0}.article blockquote p{margin:5px 0}.article table{width:100%;border-collapse:separate;border-spacing:0;border:1px solid #d2e1e4;border-radius:8px;overflow:hidden;font-size:15px;margin:17px 0 21px}.article th{background:var(--header);color:#173d4f;text-align:left;font-size:14.5px}.article td,.article th{border-bottom:1px solid #e1ebec;border-right:1px solid #e1ebec;padding:11px 12px;vertical-align:top}.article tr:last-child td{border-bottom:0}.article td:last-child,.article th:last-child{border-right:0}.article tbody tr:nth-child(even) td{background:#f9fbfb}.article hr{border:0;border-top:1px solid #dae8ea;margin:30px 0}
+.foot{color:#5c7480;font-size:12px;margin:20px 3px}.intro-card{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:17px 0 0}.intro-card div{border:1px solid #d5e6e5;background:#edf8f6;border-radius:10px;padding:14px 17px}.intro-card small{display:block;color:#52767b;font-weight:850;letter-spacing:.8px;font-size:11px;text-transform:uppercase}.intro-card b{font-size:14px;color:#19445b}
+@media(max-width:760px){body{font-size:15px}.top-inner{padding:8px 10px}.top strong{font-size:13px}.top a{font-size:12px}.top .nav{gap:5px}.shell{margin:13px auto;padding:0 9px}.hero{padding:23px 21px}.hero h1{font-size:27px}.hero p{font-size:14px}.article{padding:22px 18px}.article h2{font-size:21px}.article h3{font-size:18px}.article table{display:block;overflow-x:auto;white-space:normal;font-size:13px}.article td,.article th{min-width:135px;padding:9px}.intro-card{grid-template-columns:1fr}.subnav .minor{display:none}}
+@media print{.top,.subnav,.foot{display:none!important}body{background:white;color:black;font-size:11pt}.shell{padding:0;margin:0;max-width:none}.hero{box-shadow:none;padding:12pt 0 10pt;border-radius:0;background:white;color:#111;border-bottom:2px solid #126a74}.hero:before,.phase{display:none}.hero .eyebrow{color:#36677a}.hero h1{color:#132e45;font-size:22pt;margin:6pt 0}.hero p{color:#333;font-size:11pt}.article{box-shadow:none;border:0;padding:0;margin:0}.article h2{break-after:avoid;color:#184257;font-size:15pt}.article h3{break-after:avoid;font-size:13pt}.article table{font-size:9pt;page-break-inside:avoid}.article td,.article th{padding:6pt}.article blockquote{break-inside:avoid}.article p,.article li{orphans:3;widows:3}a{color:#1b4762;text-decoration:none}.lang-page:not(.active){display:none!important}}
+</style></head><body data-code="C11"><header class="top"><div class="top-inner"><strong>SOFTWARE ENGINEERING · C11</strong><div class="nav"><div class="lang-switch" aria-label="Jazyk / Language"><button type="button" data-switch-lang="cz" aria-pressed="true">CZ</button><button type="button" data-switch-lang="en" aria-pressed="false">EN</button></div></div></div></header><main class="shell"><section class="lang-page" data-lang="cz" lang="cs" aria-hidden="true"><div class="hero"><div class="eyebrow">VŠB-TUO · SWI 2026/27 · C11</div><h1>C11 - Připravte všechny čtyři metody validace</h1><p>Připravte A-D nad vlastním produktem; skutečné provedení se určí pro C12.</p><div class="phase"><span>PREPARE</span><span>A · B · C · D</span><span>REAL RESULTS ONLY IN C12</span></div></div><nav class="subnav"><a href="C11_Worked_Example_CZ_EN.html">Vyplněný vzor</a><a href="VALIDATION_PLAN_TEMPLATE_CZ.md">Prázdná šablona CZ</a><a href="VALIDATION_PLAN_TEMPLATE_EN.md">Šablona EN</a></nav><article class="article"><h1>C11 - Připravte čtyři způsoby validace svého produktu</h1>
+<p><strong>Vaším úkolem je připravit čtyři různé, konkrétně proveditelné návrhy validace vlastního Reservation Systemu.</strong> V C11 vytváříte podklady, ne výsledky. Který postup (nebo kombinaci) skutečně provedeme v C12, bude upřesněno později.</p>
+<p>Cíl není napsat čtyři eseje ani vytvořit čtyři nové implementace. Máte poznat, <strong>na jakou otázku každá metoda odpovídá, jak se provádí a jaké důkazy poskytuje</strong>. Používejte funkce, rozhraní a doménu svého skutečného systému. Nemusíte vytvářet GUI, přidávat funkce ani pořizovat cloudové služby.</p>
+<h2>1. Společný základ (vyplňte pouze jednou)</h2>
+<ul>
+<li><strong>Produkt a verze:</strong> odkaz na skutečný repozitář / commit, runtime, běžný postup spuštění.</li>
+<li><strong>Zamýšlený uživatel a použití:</strong> kdo má systém používat, jakou reálnou práci s ním řeší; pokud je dostupné jen API, může být uživatelem integrující vývojář.</li>
+<li><strong>Hlavní uživatelský cíl:</strong> např. skutečně zajistit rezervaci, nikoli pouze zavolat <code>Create</code>.</li>
+<li><strong>Prostředí a data:</strong> testovací účet, běžná dokumentace, připravené záznamy a způsob návratu do počátečního stavu.</li>
+<li><strong>Ověření skutečnosti:</strong> jak nezávisle zjistíte reálný výsledek (např. přečtení detailu rezervace, dostupnosti a stavu); pouhá hláška <code>Saved</code> není důkaz dokončení.</li>
+<li><strong>Hranice studie:</strong> účastník z jiného studentského týmu je často jen zástupce cílového uživatele (<em>proxy</em>), nikoli reprezentativní zákazník.</li>
+</ul>
+<h2>2. Připravte podklady pro všechny čtyři metody</h2>
+<table>
+<thead>
+<tr>
+  <th>Metoda</th>
+  <th>Co přesně odevzdat v rámci společného záznamu</th>
+  <th>Co tím lze a nelze zjistit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>A - Pozorované uživatelské úlohy</strong></td>
+  <td><strong>Dvě neutrálně formulované úlohy</strong>; počáteční podmínky; samostatná karta pro účastníka; pozorovací formulář (kroky, chyby, pomoc, čas); předem definovaný úspěch a ověření skutečného stavu.</td>
+  <td>Provedení a překážky konkrétní práce, ne úspěšnost všech budoucích uživatelů.</td>
+</tr>
+<tr>
+  <td><strong>B - Strukturovaný rozhovor + použití</strong></td>
+  <td><strong>Pět otevřených nevodících otázek</strong>; pravidlo záznamu odpovědí; jedna praktická sonda s produktem; co porovnáte mezi očekáváním a skutečností.</td>
+  <td>Potřeby, představy a rozpory; samotné odpovědi nedokazují funkčnost.</td>
+</tr>
+<tr>
+  <td><strong>C - Scénářové akceptační posouzení</strong></td>
+  <td><strong>Dva realistické scénáře</strong> se smyslem pro uživatele; kritéria přijetí stanovená předem; otázky k posouzení vhodnosti; jak na běžícím systému ověříte alespoň jeden scénář.</td>
+  <td>Splnění konkrétních akceptačních podmínek a námitky proxy zadavatele; nejde o formální schválení zákazníkem.</td>
+</tr>
+<tr>
+  <td><strong>D - Krátký realistický pilot</strong></td>
+  <td><strong>Jeden souvislý pracovní příběh</strong> s navazujícími událostmi; startovní data a role; co budete sledovat během použití; závěrečné otázky; stavové důkazy a limity simulace.</td>
+  <td>Chování workflow v daných podmínkách, nikoli dlouhodobý produkční provoz.</td>
+</tr>
+</tbody>
+</table>
+<p>Pro každou metodu stručně doplňte: <strong>validační otázka -&gt; postup -&gt; podklad pro účastníka -&gt; kritéria / způsob interpretace -&gt; důkaz -&gt; limit metody</strong>. Společné údaje nekopírujte čtyřikrát.</p>
+<h2>3. Oddělte podklady účastníka od interního protokolu</h2>
+<p><strong>Účastník</strong> smí dostat svoji roli, realistický cíl, běžnou dokumentaci a přístup. Nesmí dostat skrytý správný postup, interní databázový dotaz, očekávaný technický stav ani odpovědi na rozhovor.</p>
+<p><strong>Tým</strong> má interní plán s počátečními daty, cílem studie, pravidly nápovědy, vyhodnocením, verzí produktu a nezávislým způsobem ověření výsledku. Výsledky a zjištění nechá prázdné do skutečného provedení.</p>
+<h2>4. Co považujeme za hotové</h2>
+<ul>
+<li>Čtyři konkrétní varianty A-D, přizpůsobené <strong>opravdu existujícím funkcím a rozhraním</strong> vašeho systému.</li>
+<li>Jeden společný základ a pro každou metodu použitelný protokol. Žádné pouhé definice typu „provedeme rozhovor a zjistíme spokojenost“.</li>
+<li>U každé varianty smysluplná validační otázka, vhodná role, dopředu daný způsob vyhodnocení, plán důkazů a upozornění na to, co metoda nezjistí.</li>
+<li>Při návrhu vykonávaných úloh je jasné, jak odlišíte <strong>uživatelské přesvědčení</strong> od <strong>skutečného stavu produktu</strong>.</li>
+<li>Zkontrolovaný postup spuštění a testovací data. Poznamenaná verze návrhu/commitu. <strong>Žádné vymyšlené výsledky a žádný PASS před C12.</strong></li>
+</ul>
+<p>Uložte do <strong>stávající dokumentace repozitáře</strong>, například do <code>docs/evidence-and-evolution.md</code>; není nutné zakládat další povinnou zprávu. Co nestihnete ve cvičení, dokončete před příštím cvičením. Nepřibývá nový bodovaný checkpoint: finální CP2 zůstává <strong>25 bodů</strong>.</p>
+<h3>Vzor a šablona</h3>
+<p>Otevřete <strong><a href="C11_Worked_Example_CZ_EN.html">Vyplněnou ukázku všech čtyř metod</a></strong> a <strong><a href="VALIDATION_PLAN_TEMPLATE_CZ.md">prázdnou českou šablonu</a></strong> / <strong><a href="VALIDATION_PLAN_TEMPLATE_EN.md">anglickou šablonu</a></strong>. Vzor je <strong>fiktivní</strong> a slouží jako ilustrace úrovně konkrétnosti, ne jako předepsané řešení či pravdivé výsledky.</p>
+<p><strong>AI můžete využít</strong> pro návrh scénářů, otázek i formulářů. Zodpovídáte ale za to, že odpovídají vaší skutečné aplikaci, nejsou sugestivní, mají ověřitelná kritéria a neslibují silnější závěry, než použitá metoda dovoluje. Obhajoba těchto rozhodnutí je součástí učení.</p>
+</article><div class="foot">SWI · C11 · Studentský materiál · CZ/EN</div></section><section class="lang-page" data-lang="en" lang="en" aria-hidden="true"><div class="hero"><div class="eyebrow">VŠB-TUO · SWI 2026/27 · C11</div><h1>C11 - Prepare all four validation approaches</h1><p>Prepare A-D for your existing product; the C12 execution method is not decided yet.</p><div class="phase"><span>PREPARE</span><span>A · B · C · D</span><span>REAL RESULTS ONLY IN C12</span></div></div><nav class="subnav"><a href="C11_Worked_Example_CZ_EN.html">Worked example</a><a href="VALIDATION_PLAN_TEMPLATE_CZ.md">Template CZ</a><a href="VALIDATION_PLAN_TEMPLATE_EN.md">Template EN</a></nav><article class="article"><h1>C11 - Prepare four ways to validate your product</h1>
+<p><strong>Your task is to prepare four distinct, executable validation approaches for your existing Reservation System.</strong> In C11 you create plans and materials, not results. Which method or combination will actually be run in C12 will be confirmed later.</p>
+<p>Do not write four essays or implement four new features. Learn <strong>which question each method answers, how it works and which evidence it can produce</strong>. Use your real project's domain, supported functions and interfaces. No new GUI, cloud service or additional feature is required.</p>
+<h2>1. Shared context (write once)</h2>
+<ul>
+<li><strong>Product and version:</strong> actual repository / commit, runtime and normal setup procedure.</li>
+<li><strong>Intended user and use:</strong> whose work the system supports and the real job to be completed; for an API-only product the intended user may be an integrating developer.</li>
+<li><strong>Main user goal:</strong> e.g. secure a real reservation, rather than merely call <code>Create</code>.</li>
+<li><strong>Environment and data:</strong> test account, normal documentation, seed data and reset process.</li>
+<li><strong>Independent outcome check:</strong> how to inspect authoritative product state or availability rather than treating a <code>Saved</code> message as completion.</li>
+<li><strong>Study boundary:</strong> a student from another team may be a useful <em>proxy</em>, but is not automatically a representative real customer.</li>
+</ul>
+<h2>2. Prepare all four methods</h2>
+<table>
+<thead>
+<tr>
+  <th>Method</th>
+  <th>Required preparation within the shared record</th>
+  <th>What it can and cannot tell you</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>A - Observed user tasks</strong></td>
+  <td><strong>Two neutral goal-based tasks</strong>, starting conditions, participant card, observation form (actions, errors, assistance, time), predeclared success criteria and actual-state readback.</td>
+  <td>Task completion and friction in one setting, not the success rate of all future users.</td>
+</tr>
+<tr>
+  <td><strong>B - Structured interview + use</strong></td>
+  <td><strong>Five neutral open-ended questions</strong>, response recording, one practical probe using the product and a plan to compare expectations with reality.</td>
+  <td>Needs, mental models and mismatches; answers alone do not prove functionality.</td>
+</tr>
+<tr>
+  <td><strong>C - Scenario-based acceptance review</strong></td>
+  <td><strong>Two realistic user-level scenarios</strong>, predeclared acceptance criteria, suitability-review questions and a way to execute/check at least one on the running product.</td>
+  <td>Evidence for specific conditions plus a proxy stakeholder's objections, not formal customer acceptance.</td>
+</tr>
+<tr>
+  <td><strong>D - Short realistic pilot</strong></td>
+  <td><strong>One connected work story</strong>, role and starting data, observation signals, closing questions, state evidence and explicit simulation limits.</td>
+  <td>Workflow behavior in a short simulated context, not long-term production suitability.</td>
+</tr>
+</tbody>
+</table>
+<p>For every method specify: <strong>validation question -&gt; procedure -&gt; participant materials -&gt; criteria / interpretation -&gt; evidence -&gt; limitations</strong>. Reuse shared setup rather than repeating it four times.</p>
+<h2>3. Separate participant and private team materials</h2>
+<p><strong>Participant:</strong> receives a role, realistic objective, normal documentation and normal access. They must not receive the hidden procedure, internal database query, technical expected state or an interview answer key.</p>
+<p><strong>Team:</strong> keeps an internal plan covering seed data, study purpose, assistance policy, evaluation, product version and independent outcome check. Leave observations and results empty until the real session.</p>
+<h2>4. Definition of done</h2>
+<ul>
+<li>Four concrete alternatives A-D using functions and interfaces <strong>your product actually supports</strong>.</li>
+<li>One shared context plus a useful protocol for each method; not vague statements such as “we will interview users about satisfaction”.</li>
+<li>An appropriate question, user role, predefined interpretation, evidence plan and limitation for every method.</li>
+<li>For executable tasks, a clear separation of <strong>user belief</strong> from <strong>actual product state</strong>.</li>
+<li>A verified startup path and seed data; recorded plan version/commit. <strong>No invented observations and no PASS before C12.</strong></li>
+</ul>
+<p>Put the materials in your <strong>existing repository documentation</strong>, for example <code>docs/evidence-and-evolution.md</code>; no new mandatory report. Finish any incomplete preparation before the next exercise. No new assessed checkpoint: final CP2 remains <strong>25 points</strong>.</p>
+<h3>Worked example and template</h3>
+<p>See the <strong><a href="C11_Worked_Example_CZ_EN.html">completed worked example for all four methods</a></strong> and <strong><a href="VALIDATION_PLAN_TEMPLATE_CZ.md">Czech blank template</a></strong> / <strong><a href="VALIDATION_PLAN_TEMPLATE_EN.md">English blank template</a></strong>. The example is <strong>fictional</strong>. It illustrates the expected specificity, not a prescribed implementation or real experimental results.</p>
+<p><strong>You may use AI</strong> to draft scenarios, questions and forms. You remain responsible for matching your real software, avoiding leading questions, choosing verifiable criteria and making no stronger claim than the method permits. Defending those choices is part of the learning outcome.</p>
+</article><div class="foot">SWI · C11 · Student material · CZ/EN</div></section></main><script>
+(function(){
+ const buttons=[...document.querySelectorAll('[data-switch-lang]')];
+ const pages=[...document.querySelectorAll('.lang-page')];
+ function choose(lang){
+  for(const page of pages){const on=page.dataset.lang===lang;page.classList.toggle('active',on);page.setAttribute('aria-hidden',String(!on));}
+  for(const b of buttons){b.setAttribute('aria-pressed',String(b.dataset.switchLang===lang));}
+  document.documentElement.lang=lang==='cz'?'cs':'en';
+  document.title=(lang==='cz'?'SWI Cvičení':'SWI Exercise')+' - '+document.body.dataset.code;
+ }
+ buttons.forEach(b=>b.addEventListener('click',()=>choose(b.dataset.switchLang)));
+ choose('cz');
+})();
+</script></body></html>

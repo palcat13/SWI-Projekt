@@ -1,0 +1,84 @@
+TC-C08-03 negative control: test_admin.py from commit 29dbbc5, run against the application of 9ba8f7c
+date: 2026-12-07T14:04:29Z
+command: .venv/bin/python -m pytest -p no:cacheprovider src/reservations/tests/test_admin.py -rA
+============================= test session starts ==============================
+platform linux -- Python 3.10.12, pytest-8.4.2, pluggy-1.6.0
+django: version: 5.2.17, settings: config.settings (from ini)
+rootdir: /tmp/claude-1000/s/947090794739/scratchpad/before
+configfile: pytest.ini
+plugins: django-4.14.0
+collected 5 items
+
+src/reservations/tests/test_admin.py .FFF.                               [100%]
+
+=================================== FAILURES ===================================
+_____________ test_admin_cannot_confirm_an_overlapping_reservation _____________
+
+admin_client = <django.test.client.Client object at 0x75420b005cf0>
+companion = <Companion: Alice>, customer = <User: customer>
+confirmed = <Reservation: c368bb01-2754-4327-9c11-d2f4e3bf0768 (CONFIRMED)>
+make_reservation = <function make_reservation.<locals>._make at 0x75420b429000>
+slot = datetime.datetime(2026, 12, 14, 14, 0, tzinfo=datetime.timezone.utc)
+
+    @pytest.mark.django_db
+    def test_admin_cannot_confirm_an_overlapping_reservation(
+        admin_client, companion, customer, confirmed, make_reservation, slot
+    ):
+        draft = make_reservation(companion, start_at=slot + timedelta(minutes=30), hours=1)
+        data = form_data(companion, customer.pk, slot + timedelta(minutes=30), ReservationStatus.CONFIRMED)
+    
+        response = admin_client.post(
+            reverse("admin:reservations_reservation_change", args=[draft.pk]), data
+        )
+    
+>       assert stored_row(draft)[0] == ReservationStatus.DRAFT
+E       AssertionError: assert 'CONFIRMED' == ReservationStatus.DRAFT
+E         
+E         - DRAFT
+E         + CONFIRMED
+
+src/reservations/tests/test_admin.py:83: AssertionError
+_____________________ test_admin_cannot_add_a_reservation ______________________
+
+admin_client = <django.test.client.Client object at 0x75420ae7ba30>
+companion = <Companion: Alice>, customer = <User: customer>
+confirmed = <Reservation: 2552a67d-dd4f-44a1-a3f7-5dd290e72c0f (CONFIRMED)>
+slot = datetime.datetime(2026, 12, 14, 14, 0, tzinfo=datetime.timezone.utc)
+
+    @pytest.mark.django_db
+    def test_admin_cannot_add_a_reservation(admin_client, companion, customer, confirmed, slot):
+        data = form_data(companion, customer.pk, slot, ReservationStatus.CONFIRMED)
+    
+        response = admin_client.post(reverse("admin:reservations_reservation_add"), data)
+    
+>       assert Reservation.objects.count() == 1
+E       assert 2 == 1
+E        +  where 2 = count()
+E        +    where count = <django.db.models.manager.Manager object at 0x75420b280220>.count
+E        +      where <django.db.models.manager.Manager object at 0x75420b280220> = Reservation.objects
+
+src/reservations/tests/test_admin.py:94: AssertionError
+____________________ test_admin_cannot_delete_a_reservation ____________________
+
+admin_client = <django.test.client.Client object at 0x75420ae83340>
+confirmed = <Reservation: edfd4a70-e096-43f2-8b79-4d0012954157 (CONFIRMED)>
+
+    @pytest.mark.django_db
+    def test_admin_cannot_delete_a_reservation(admin_client, confirmed):
+        response = admin_client.post(
+            reverse("admin:reservations_reservation_delete", args=[confirmed.pk]), {"post": "yes"}
+        )
+    
+>       assert stored_row(confirmed) is not None
+E       assert None is not None
+E        +  where None = stored_row(<Reservation: edfd4a70-e096-43f2-8b79-4d0012954157 (CONFIRMED)>)
+
+src/reservations/tests/test_admin.py:105: AssertionError
+==================================== PASSES ====================================
+=========================== short test summary info ============================
+PASSED src/reservations/tests/test_admin.py::test_admin_can_still_view_reservations
+PASSED src/reservations/tests/test_admin.py::test_admin_can_still_manage_companion_profiles
+FAILED src/reservations/tests/test_admin.py::test_admin_cannot_confirm_an_overlapping_reservation
+FAILED src/reservations/tests/test_admin.py::test_admin_cannot_add_a_reservation
+FAILED src/reservations/tests/test_admin.py::test_admin_cannot_delete_a_reservation
+========================= 3 failed, 2 passed in 2.57s ==========================

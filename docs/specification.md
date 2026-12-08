@@ -561,6 +561,8 @@ flowchart TD
 | OP-03 vs. BR-04 | Consistent: a direct `DRAFT → CONFIRMED` exists only for `requires_approval = false`; the diagram shows both branches with a guard. |
 | Use-case view vs. new operations | Consistent: OP-05 and OP-06 belong to the Companion, who was already an actor. |
 | Expiry vs. invented precision | The 24 h window is a declared team value from the C01 assumption, not an AI-invented timeout. |
+| *Re-check 2026-12-08:* OP-03 vs. the state diagram (v0.2) | **Inconsistent (diagram incomplete):** the guard of `DRAFT → PENDING_APPROVAL` names only "companion requires approval". OP-03 and the code (`lifecycle.confirm()`) first refuse an inactive companion, a started interval and an overlap (BR-02) on both branches. The diagram is left as approved; the text of OP-03 and the code are authoritative. |
+| *Re-check 2026-12-08:* OP-04 vs. its activity diagram | **Inconsistent (diagram incomplete):** OP-04 refuses cancelling a `PENDING_APPROVAL` whose approval window has closed (`409 EXPIRED`, recorded as `EXPIRED`, verification example in OP-04, `test_approval_policy.py` T-8); the activity diagram has no such branch. The diagram is left as approved; the text of OP-04 is authoritative. |
 
 ## Architectural drivers for C03
 1. **Concurrency around BR-02.** REQ-04 and REQ-09 are business outcomes that depend on isolation. SQLite cannot lock rows, so a real guarantee needs PostgreSQL plus `select_for_update` or a DB-level exclusion constraint. *(Corrected 2026-10-21: for REQ-04, SQLite with `BEGIN IMMEDIATE` gives the guarantee too and a parallel test shows it — ADR-01 addendum. REQ-09's approval path is serialised the same way but has no parallel test.)*

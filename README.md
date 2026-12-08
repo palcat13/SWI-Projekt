@@ -18,7 +18,7 @@ Reservation system for booking a companion for social activities (non-sexual com
 
 ## Tech stack
 
-Python 3.10+ · Django 5.2 LTS · Django REST Framework · SQLite · pytest + pytest-django.
+Python 3.14 · Django 5.2 LTS · Django REST Framework · SQLite · pytest + pytest-django.
 Justification: [architecture-and-decisions.md](docs/architecture-and-decisions.md).
 
 ## Project layout
@@ -40,22 +40,46 @@ scripts/check_architecture.py   repeatable check of the ADR-01 architecture rule
 
 ## Build & run
 
-Requires Python 3.10+ with `venv` (`sudo apt install python3-venv` on Ubuntu/Debian).
+Release runtime: **Python 3.14** (`.python-version`) with `venv`, plus `git` and `curl` for the
+scripts. Dependencies are pinned in `requirements-lock.txt`; `requirements.txt` holds the ranges the lock
+is compiled from (`uv pip compile requirements.txt --python-version 3.14 --no-header --no-annotate -o requirements-lock.txt`).
 
 ```bash
-python3 -m venv .venv
+python3.14 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-lock.txt
 
 cd src
 python manage.py migrate          # creates src/db.sqlite3
 python manage.py runserver        # http://127.0.0.1:8000
 ```
 
-Run the tests (from the repository root, venv active):
+Run the tests (from the repository root, venv active). Run one `pytest` at a time: the test database is
+one file, `src/test_db.sqlite3`, which the REQ-04 race test needs.
 
 ```bash
 pytest
+```
+
+One command for the whole build check, the same one CI runs (`.github/workflows/ci.yml`): Django system
+check, migrations match the models, architecture rules, the whole test suite and the C08 system test
+cases over real HTTP with an independent read-back of the SQLite file. It exits non-zero on any failure.
+
+```bash
+PY=python scripts/ci.sh
+```
+
+Configuration is non-secret and read from the environment: `DJANGO_SECRET_KEY` (default: a dev-only
+key), `DJANGO_DEBUG` (`1` by default, `0` for a production-like run), `DJANGO_ALLOWED_HOSTS` (default
+`localhost,127.0.0.1`). No database password exists: the database is the SQLite file `src/db.sqlite3`.
+
+Test data: an isolated instance of any revision, with its own database and seed data (a customer, the
+companions Alice and Bea, one confirmed reservation), and an independent read-back of what is stored:
+
+```bash
+PY=python scripts/sandbox.sh HEAD /tmp/rap-sandbox
+cd /tmp/rap-sandbox/src && python manage.py runserver
+python -I scripts/readback.py /tmp/rap-sandbox/src/db.sqlite3 --no-overlap
 ```
 
 Check that the code still obeys the architecture rule accepted in ADR-01:
@@ -83,7 +107,7 @@ curl -X POST http://127.0.0.1:8000/reservations \
 # → 201 {"id": "<uuid>", "status": "DRAFT"}
 ```
 
-Admin UI: `python manage.py createsuperuser`, then http://127.0.0.1:8000/admin/.
+Admin UI: `python manage.py createsuperuser`, then http://127.0.0.1:8000/admin/. Reservations are view-only there (C08 / CR-01); companion profiles stay editable.
 
 ## API — baseline v0.2
 
@@ -111,6 +135,13 @@ cd src && python manage.py expire_pending_approvals   # prints expired=<n>
 ```bash
 scripts/demo_c02.sh      # from the repository root, with the venv installed
 scripts/demo_c08.sh      # C08 defence: the REQ-04/BR-02 evidence tests + architecture check
+```
+
+C08–C10 evidence scripts (each starts its own isolated instance of the given revision):
+
+```bash
+PY=python scripts/tc_c08.sh HEAD
+PY=python scripts/ops_c10.sh HEAD
 ```
 
 The script migrates, seeds demo data, starts a server on port 8765 and runs one successful and one

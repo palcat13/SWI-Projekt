@@ -1,0 +1,59 @@
+== environment
+commit 450d5e8
+python 3.14.5
+django 5.2.20
+djangorestframework 3.18.3
+pytest 8.4.2
+pytest-django 4.14.0
+== django system check
+System check identified no issues (0 silenced).
+== migrations match the models
+No changes detected
+== architecture rules (ADR-01)
+Architecture rules hold: Reservation.status is written only by lifecycle.py,
+and no domain module depends on the web framework.
+== unit, component and integration tests (one pytest process, shared test DB file)
+........................................................................ [ 84%]
+.............                                                            [100%]
+85 passed in 25.01s
+== system test cases over real HTTP with an independent read-back (C08 TC-C08-01/02)
+== TC-C08-01 adjacent intervals: the second confirmation succeeds ==
+2026-12-07 11:34:30,497 INFO reservations.notifications notification reservation.confirmed for reservation d804f185-b15e-4a00-85cc-8ead1ac50734
+instance: rev=450d5e8 dir=/tmp/claude-1000/s/947090794739/scratchpad/tmp.7cKXPre6ZG db=/tmp/claude-1000/s/947090794739/scratchpad/tmp.7cKXPre6ZG/src/db.sqlite3 server_log=/tmp/claude-1000/s/947090794739/scratchpad/tmp.7cKXPre6ZG/server.log
+step 1: prepare B1 CONFIRMED [10:00, 11:00) and B2 DRAFT [11:00, 12:00) for companion Alice on 2026-12-14
+  create [10:00, 11:00): expected [201 DRAFT] actual [201 DRAFT] -> ok
+  confirm B1 (setup): expected [200 CONFIRMED] actual [200 CONFIRMED] -> ok
+  create [11:00, 12:00): expected [201 DRAFT] actual [201 DRAFT] -> ok
+step 2: independent read of the stored state
+  readback id=4a8804f9f3624a9fb0e18e169ef138a3 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=4744a2e3e8384790933891e458dc6a69 companion=1 status=DRAFT [2026-12-14 11:00:00, 2026-12-14 12:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+step 3: POST /reservations/B2/confirm
+  confirm B2: expected [200 CONFIRMED] actual [200 CONFIRMED] -> ok
+step 4: independent read of the committed state
+  readback id=4a8804f9f3624a9fb0e18e169ef138a3 companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=4744a2e3e8384790933891e458dc6a69 companion=1 status=CONFIRMED [2026-12-14 11:00:00, 2026-12-14 12:00:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+== TC-C08-02 overlapping interval: the confirmation is refused ==
+2026-12-07 11:34:31,599 INFO reservations.notifications notification reservation.confirmed for reservation 33c5e3e9-3ae0-4739-a51d-6312de462966
+instance: rev=450d5e8 dir=/tmp/claude-1000/s/947090794739/scratchpad/tmp.uDRTJk4Isw db=/tmp/claude-1000/s/947090794739/scratchpad/tmp.uDRTJk4Isw/src/db.sqlite3 server_log=/tmp/claude-1000/s/947090794739/scratchpad/tmp.uDRTJk4Isw/server.log
+step 1: prepare B1 CONFIRMED [10:00, 11:00) and B2 DRAFT [10:30, 11:30) for companion Alice on 2026-12-14
+  create [10:00, 11:00): expected [201 DRAFT] actual [201 DRAFT] -> ok
+  confirm B1 (setup): expected [200 CONFIRMED] actual [200 CONFIRMED] -> ok
+  create [10:30, 11:30): expected [201 DRAFT] actual [201 DRAFT] -> ok
+step 2: independent read of the stored state
+  readback id=2c3f50ea8e8b4f258b610e0fa850337f companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=27d79e1f6c034697bbd0317737fc761f companion=1 status=DRAFT [2026-12-14 10:30:00, 2026-12-14 11:30:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+step 3: POST /reservations/B2/confirm
+  confirm B2: expected [409 OVERLAP] actual [409 OVERLAP] -> ok
+step 4: independent read after the refusal
+  readback id=2c3f50ea8e8b4f258b610e0fa850337f companion=1 status=CONFIRMED [2026-12-14 10:00:00, 2026-12-14 11:00:00)
+  readback id=27d79e1f6c034697bbd0317737fc761f companion=1 status=DRAFT [2026-12-14 10:30:00, 2026-12-14 11:30:00)
+  readback BR-02 overlapping CONFIRMED pairs: 0
+  readback RESULT OK
+VERDICT PASS
+== all checks passed
