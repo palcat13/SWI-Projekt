@@ -1,5 +1,5 @@
 # GitHub Actions runs of workflow ci (.github/workflows/ci.yml), exported from the public GitHub REST API
-# exported (UTC): 2026-12-08T11:46:28Z
+# exported (UTC): 2026-12-08T17:40:51Z
 # source: GET https://api.github.com/repos/palcat13/SWI-Projekt/actions/runs/<id> and GET https://api.github.com/repos/palcat13/SWI-Projekt/actions/runs/<id>/jobs
 # fields kept: run id, name, path, event, head_branch, head_sha, status, conclusion, created_at, run_started_at, updated_at, html_url; job id, name, status, conclusion, started_at, completed_at, labels, html_url; step number, name, status, conclusion, started_at, completed_at
 # the raw job log (GET .../actions/runs/<id>/logs) needs a signed-in GitHub account and is not included
@@ -283,6 +283,291 @@
           "conclusion": "success",
           "started_at": "2026-12-07T14:50:56Z",
           "completed_at": "2026-12-07T14:50:56Z"
+        }
+      ]
+    }
+  ]
+}
+
+{
+  "id": 48054827078,
+  "name": "ci",
+  "path": ".github/workflows/ci.yml",
+  "event": "push",
+  "head_branch": "c08-c12-final",
+  "head_sha": "0fe371647dd449fc986878a5b1270bf128d14c7a",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-08T11:57:50Z",
+  "run_started_at": "2026-12-08T11:57:50Z",
+  "updated_at": "2026-12-08T11:58:51Z",
+  "html_url": "https://github.com/palcat13/SWI-Projekt/actions/runs/48054827078",
+  "jobs": [
+    {
+      "id": 147437528532,
+      "name": "build-and-test",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T11:57:54Z",
+      "completed_at": "2026-12-08T11:58:51Z",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "html_url": "https://github.com/palcat13/SWI-Projekt/actions/runs/48054827078/job/147437528532",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:57:55Z",
+          "completed_at": "2026-12-08T11:57:57Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:57:57Z",
+          "completed_at": "2026-12-08T11:58:02Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:58:02Z",
+          "completed_at": "2026-12-08T11:58:02Z"
+        },
+        {
+          "number": 4,
+          "name": "Install the locked dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:58:02Z",
+          "completed_at": "2026-12-08T11:58:11Z"
+        },
+        {
+          "number": 5,
+          "name": "Build and test",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:58:11Z",
+          "completed_at": "2026-12-08T11:58:48Z"
+        },
+        {
+          "number": 9,
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:58:48Z",
+          "completed_at": "2026-12-08T11:58:48Z"
+        },
+        {
+          "number": 10,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:58:48Z",
+          "completed_at": "2026-12-08T11:58:48Z"
+        },
+        {
+          "number": 11,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T11:58:48Z",
+          "completed_at": "2026-12-08T11:58:48Z"
+        }
+      ]
+    }
+  ]
+}
+
+{
+  "id": 48055187232,
+  "name": "ci",
+  "path": ".github/workflows/ci.yml",
+  "event": "pull_request",
+  "head_branch": "c08-c12-final",
+  "head_sha": "0fe371647dd449fc986878a5b1270bf128d14c7a",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-08T12:00:10Z",
+  "run_started_at": "2026-12-08T12:00:10Z",
+  "updated_at": "2026-12-08T12:01:10Z",
+  "html_url": "https://github.com/palcat13/SWI-Projekt/actions/runs/48055187232",
+  "jobs": [
+    {
+      "id": 147438781455,
+      "name": "build-and-test",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T12:00:14Z",
+      "completed_at": "2026-12-08T12:01:10Z",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "html_url": "https://github.com/palcat13/SWI-Projekt/actions/runs/48055187232/job/147438781455",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:00:15Z",
+          "completed_at": "2026-12-08T12:00:15Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:00:15Z",
+          "completed_at": "2026-12-08T12:00:16Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:00:16Z",
+          "completed_at": "2026-12-08T12:00:17Z"
+        },
+        {
+          "number": 4,
+          "name": "Install the locked dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:00:17Z",
+          "completed_at": "2026-12-08T12:00:26Z"
+        },
+        {
+          "number": 5,
+          "name": "Build and test",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:00:26Z",
+          "completed_at": "2026-12-08T12:01:06Z"
+        },
+        {
+          "number": 9,
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:01:06Z",
+          "completed_at": "2026-12-08T12:01:06Z"
+        },
+        {
+          "number": 10,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:01:06Z",
+          "completed_at": "2026-12-08T12:01:07Z"
+        },
+        {
+          "number": 11,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T12:01:07Z",
+          "completed_at": "2026-12-08T12:01:07Z"
+        }
+      ]
+    }
+  ]
+}
+
+{
+  "id": 48118536719,
+  "name": "ci",
+  "path": ".github/workflows/ci.yml",
+  "event": "push",
+  "head_branch": "main",
+  "head_sha": "325625f007325645943d38844e78f09bcbe37115",
+  "status": "completed",
+  "conclusion": "success",
+  "created_at": "2026-12-08T17:27:40Z",
+  "run_started_at": "2026-12-08T17:27:40Z",
+  "updated_at": "2026-12-08T17:28:44Z",
+  "html_url": "https://github.com/palcat13/SWI-Projekt/actions/runs/48118536719",
+  "jobs": [
+    {
+      "id": 147662474293,
+      "name": "build-and-test",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-12-08T17:27:45Z",
+      "completed_at": "2026-12-08T17:28:43Z",
+      "labels": [
+        "ubuntu-24.04"
+      ],
+      "html_url": "https://github.com/palcat13/SWI-Projekt/actions/runs/48118536719/job/147662474293",
+      "steps": [
+        {
+          "number": 1,
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:27:46Z",
+          "completed_at": "2026-12-08T17:27:48Z"
+        },
+        {
+          "number": 2,
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:27:48Z",
+          "completed_at": "2026-12-08T17:27:53Z"
+        },
+        {
+          "number": 3,
+          "name": "Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:27:53Z",
+          "completed_at": "2026-12-08T17:27:53Z"
+        },
+        {
+          "number": 4,
+          "name": "Install the locked dependencies",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:27:53Z",
+          "completed_at": "2026-12-08T17:28:03Z"
+        },
+        {
+          "number": 5,
+          "name": "Build and test",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:28:03Z",
+          "completed_at": "2026-12-08T17:28:40Z"
+        },
+        {
+          "number": 9,
+          "name": "Post Run actions/setup-python@v5",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:28:40Z",
+          "completed_at": "2026-12-08T17:28:40Z"
+        },
+        {
+          "number": 10,
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:28:40Z",
+          "completed_at": "2026-12-08T17:28:40Z"
+        },
+        {
+          "number": 11,
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-08T17:28:40Z",
+          "completed_at": "2026-12-08T17:28:41Z"
         }
       ]
     }

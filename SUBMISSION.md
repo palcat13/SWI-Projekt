@@ -1,16 +1,5 @@
 # Final project submission / Závěrečné odevzdání
 
-## Work status (temporary, 2026-12-07 — delete before the final ZIP)
-
-| Part | Status | What is missing |
-|---|---|---|
-| C08 Controlled Change (CR-01) | DONE | Peer review by Pavel Marszalek (PENDING) |
-| C09 Integration, CI, release `v1.0-rc1` | DONE — decision CONDITIONAL (GitHub Actions green) | Pavel's code review and independent clean checkout |
-| C10 Operational situations | DONE | — |
-| C11 Validation plans A–D | DONE | — |
-| C12 Validation execution (method A) | IN PROGRESS — NOT RUN | Session with participant P1, then the record |
-| SUBMISSION.md + ZIP | IN PROGRESS | Tag `submission`; ZIP build |
-
 ## 1. Identification / Identifikace
 
 - **Project / reservation domain:** Rent-a-Partner — booking a companion (a person with their own user
@@ -19,15 +8,15 @@
   [specification.md — Actors and system boundary](docs/specification.md#actors-and-system-boundary)).
 - **Team / exercise group:** Rent-a-Partner / C/03 (Wednesdays 16:00–17:30)
 - **Members (name, student ID):** Pavel Marszalek (MAR0964), Tobias Janča (JAN0895)
-- **Repository URL:** https://github.com/palcat13/SWI-Projekt (C08–C12 were developed on branch `c08-c12-final`;
-  the submitted state is the tag `submission`)
+- **Repository URL:** https://github.com/palcat13/SWI-Projekt (C08–C12 were developed on branch `c08-c12-final` and merged
+  into `main` by PR #4, `325625f`; the submitted state is the tag `submission` on `main`)
 - **Final submitted commit/tag:**
-  - Product release candidate: tag **`v1.0-rc1`** = commit `450d5e8` (decision CONDITIONAL, see §5).
+  - Product release candidate: tag **`v1.0-rc1`** = commit `450d5e8` (decision READY for the stated scope, see §5).
   - Submission snapshot: tag **`submission`** = `v1.0-rc1` + documents (C09–C12 records, logs, this file)
     + commit `b957186`, which changes one line in each of `scripts/ci.sh`, `tc_c08.sh` and `ops_c10.sh`
     (they print the commit instead of the tag-object hash). `src/`, `requirements-lock.txt`,
     `.python-version`, `pytest.ini` and `.github/` are identical to `v1.0-rc1`. GitHub Actions passed on
-    `v1.0-rc1` and on the later commits `437a057` and `4f61ea5` (C09).
+    `v1.0-rc1`, on every later commit of the branch and on the merge into `main` (C09).
   - The ZIP is a fresh `git clone` of the repository checked out at the `submission` tag, **including
     `.git`** with the whole history and all tags, so every historical baseline below can be checked out
     (`v0.2`, `c08-review`, `v1.0-rc1`, `submission` and the commits named in the documents), and the
@@ -79,7 +68,7 @@ relative to `src/reservations/`. Every test name with its result: [docs/logs/tes
 | Detailed design (unit, contract, significant logic and branches) | [C05 DD-1 … DD-6](docs/architecture-and-decisions.md#c05--detailed-design-approval-handling): [Key interface and contract](docs/architecture-and-decisions.md#key-interface-and-contract), [Algorithm — the deadline](docs/architecture-and-decisions.md#algorithm--the-deadline), [Decision table](docs/architecture-and-decisions.md#decision-table--effective-status), [Detailed sequence](docs/architecture-and-decisions.md#detailed-sequence-inside-the-unit) — C05 details the approval branch of OP-03 (`ApprovalPolicy.deadline_for` contract and algorithm, T-1/T-2/T-9) and the BR-02 re-check on approve. The main `CONFIRMED` path and the `OVERLAP` branch are designed at C03 level only (H1 `alt`, H2 `lifecycle.confirm`, ADR-01 addendum) |
 | Actual implementation and persistent state handling | `src/reservations/lifecycle.py` `confirm()` (transaction, BR-02 check, the single status write), `_decide()`; `src/reservations/availability.py` `blocking_reservations()` (the one definition of BR-02); `src/config/settings.py` `"transaction_mode": "IMMEDIATE"`; `src/reservations/models.py` `Reservation`; `src/reservations/admin.py` (view-only, CR-01) |
 | Verification cases (positive + relevant negative/boundary) | Positive: `tests/test_confirm.py::test_customer_confirms_draft`, `::test_touching_intervals_can_both_be_confirmed`, `::test_companion_requiring_approval_goes_to_pending`; negative: `::test_rejects_overlap_with_confirmed` (OVERLAP), `::test_rejects_inactive_companion`, `::test_rejects_started_interval`, `::test_rejects_wrong_actor` (FORBIDDEN_ACTOR), `::test_rejects_non_draft_state` (INVALID_STATE), `::test_only_one_of_two_conflicting_confirmations_wins`; concurrency: `tests/test_concurrency.py::test_two_racing_confirmations_end_with_exactly_one_winner`; architecture rule: `tests/test_architecture.py::test_application_obeys_the_architecture_rules`; approve: `tests/test_approve.py::test_approval_is_refused_when_the_slot_got_taken`; admin: `tests/test_admin.py`; system level over HTTP: [TC-C08-01/02](docs/evidence-and-evolution.md#c08--controlled-change-test-cases) (`scripts/tc_c08.sh`) |
-| Executed test results / oracle / tested version | [C09 record](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record): `v1.0-rc1`, Python 3.14.5, 85 passed ([per-test log](docs/logs/tests-verbose-v1.0-rc1-src.txt)), TC-C08-01/02 PASS, GitHub Actions passed ([export](docs/logs/c09-github-actions-runs.txt)), a clean checkout by the author (not independent); [C08 TCs](docs/evidence-and-evolution.md#c08--controlled-change-test-cases) on the before baseline `9ba8f7c`; [C07 part A](docs/technical-design-review.md) (80 passed on `8eaeb40`) |
+| Executed test results / oracle / tested version | [C09 record](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record): `v1.0-rc1`, Python 3.14.5, 85 passed ([per-test log](docs/logs/tests-verbose-v1.0-rc1-src.txt)), TC-C08-01/02 PASS, GitHub Actions passed ([export](docs/logs/c09-github-actions-runs.txt)), clean checkouts by the author and, independently, by Pavel Marszalek ([log](docs/logs/c09-clean-checkout-pavel-0fe3716.txt)); [C08 TCs](docs/evidence-and-evolution.md#c08--controlled-change-test-cases) on the before baseline `9ba8f7c`; [C07 part A](docs/technical-design-review.md) (80 passed on `8eaeb40`) |
 | Related findings, changes and relevant operational/validation evidence | C06 findings F1–F3 and our disposition: [C06 Internal Evidence Assessment](docs/evidence-and-evolution.md#c06-internal-evidence-assessment); controlled change [C08 / CR-01](docs/intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02); operations [C10](docs/evidence-and-evolution.md#c10--operational-situations-and-logs) (successful confirmation, refused collision, outage, restart); validation: [C12](docs/evidence-and-evolution.md#c12--validation-execution) method A prepared (task A1 = binding booking), **NOT RUN** as of 2026-12-08 |
 
 - **Known limitations / unverified claims within this scope:** REQ-04 holds only within SQLite's 5 s busy
@@ -98,8 +87,8 @@ relative to `src/reservations/`. Every test name with its result: [docs/logs/tes
 | C05 — Detailed design, derived tests, execution and DD/code consistency | [C05 — Detailed Design](docs/architecture-and-decisions.md#c05--detailed-design-approval-handling) (DD-1–DD-6); [C05 — DD Verification Evidence](docs/evidence-and-evolution.md#c05--dd-verification-evidence); `tests/test_approval_policy.py` (T-1 … T-9, results in the [per-test log](docs/logs/tests-verbose-v1.0-rc1-src.txt)). Commits `6505316`, `49e90eb`, `4069177` (T-9 fix) |
 | C06 — Assessment of another team, received findings and owner disposition | Received assessment with our disposition: [c06-assessment-by-office-reservation.md](docs/c06-assessment-by-office-reservation.md); verification and decisions: [C06 Internal Evidence Assessment](docs/evidence-and-evolution.md#c06-internal-evidence-assessment) (F1–F3, own observation; the own observation about the admin was later closed by CR-01, see C08). Assessed baseline `51111fa`, recorded in `093d516`. Our own assessment of another team (sport_reservation, their commit `4bb9ebc`, 2026-10-21; F1/F2 verified by mutation, F3 by a temporary test and a runtime trace; handed over through the course LMS according to the team's recollection, added to this repository on 2026-12-08 unchanged): [c06-assessment-of-sport-reservation.md](docs/c06-assessment-of-sport-reservation.md) |
 | C07/C08 (CP1) — A Technical Review, B Risks, C Six-slide Status Report | A: [technical-design-review.md](docs/technical-design-review.md); B: [C07–C08 Risk Assessment](docs/evidence-and-evolution.md#c07c08-risk-assessment-part-b) (R-01–R-04, issues, assumptions; R-01/R-02 updated 2026-12-07, the register closed on 2026-12-08); demo `scripts/demo_c08.sh`; C: the original status report `docs/c08-project-status.pptx` (unchanged). Reporting baseline tag **`c08-review`** = `9ba8f7c` (code = `8eaeb40`). The tag had never been pushed and was created on 2026-12-07. Parts A and B say it points at the hash-recording follow-up `208a948`; it points at `9ba8f7c` instead, which differs from `208a948` only by the final version of the presented PPTX, so A, B and C share one tag and the application code is the same |
-| C08 — Controlled Change, baseline tests, impact/options and decision | [C08 / CR-01 Change Card](docs/intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02) (request, AC-01–AC-06, impact matrix, options A–F, ACCEPT A); [test cases TC-C08-01/02/03](docs/evidence-and-evolution.md#c08--controlled-change-test-cases) executed on the before baseline `9ba8f7c`, raw output `docs/logs/c08-tc-01-02-before-9ba8f7c.txt`, `docs/logs/c08-tc-03-before-9ba8f7c.txt`; new tests `src/reservations/tests/test_admin.py`. Peer review by Pavel Marszalek: requested on 2026-12-08, **outstanding** at the time of writing |
-| C09 — Change outcome, review, integration/regression, build/CI, clean checkout, release | [C09 — Integration, CI and Release Record](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record): change `29dbbc5`, release candidate `v1.0-rc1` = `450d5e8`, `requirements-lock.txt`, `.python-version`, `.github/workflows/ci.yml`, `scripts/ci.sh`; GitHub Actions runs 47845710340 (`v1.0-rc1`), 47844974125, 47846572376 — [export](docs/logs/c09-github-actions-runs.txt); local CI and clean-checkout logs `docs/logs/c09-*.txt`; artifact hash; clean checkout by the author, an independent one by Pavel Marszalek **outstanding**; decision CONDITIONAL |
+| C08 — Controlled Change, baseline tests, impact/options and decision | [C08 / CR-01 Change Card](docs/intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02) (request, AC-01–AC-06, impact matrix, options A–F, ACCEPT A); [test cases TC-C08-01/02/03](docs/evidence-and-evolution.md#c08--controlled-change-test-cases) executed on the before baseline `9ba8f7c`, raw output `docs/logs/c08-tc-01-02-before-9ba8f7c.txt`, `docs/logs/c08-tc-03-before-9ba8f7c.txt`; new tests `src/reservations/tests/test_admin.py`. Peer review by Pavel Marszalek: **approved** in PR #4 on 2026-12-08 ([export](docs/logs/c08-pr4-review.txt)); his remarks and their disposition are in the Change Card |
+| C09 — Change outcome, review, integration/regression, build/CI, clean checkout, release | [C09 — Integration, CI and Release Record](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record): change `29dbbc5`, release candidate `v1.0-rc1` = `450d5e8`, `requirements-lock.txt`, `.python-version`, `.github/workflows/ci.yml`, `scripts/ci.sh`; GitHub Actions: six green runs, among them 47845710340 on `v1.0-rc1` and 48118536719 on the merge into `main` — [export](docs/logs/c09-github-actions-runs.txt); local CI and clean-checkout logs `docs/logs/c09-*.txt`; artifact hash; clean checkout by the author and an independent one by Pavel Marszalek (Arch Linux, Python 3.14.7, 85 passed, [log](docs/logs/c09-clean-checkout-pavel-0fe3716.txt)); review of the change: PR #4 approved by Pavel Marszalek ([export](docs/logs/c08-pr4-review.txt)); decision **READY** for the stated scope |
 | C10 — Four operational situations, observed outcomes and logs | [C10 — Operational situations and logs](docs/evidence-and-evolution.md#c10--operational-situations-and-logs); `scripts/ops_c10.sh`; logging change `35309f1`; raw output `docs/logs/c10-ops-before-9ba8f7c.txt` (before baseline) and `docs/logs/c10-ops-v1.0-rc1.txt` (`v1.0-rc1`; its `rev=3d5365f` is the tag object of `v1.0-rc1` = commit `450d5e8`) |
 | C11 — All four validation plans A–D | [C11 — Validation plans A–D](docs/evidence-and-evolution.md#c11--validation-plans-ad) (shared context, participant cards, internal protocols, recording forms) |
 | C12 — Executed validation, findings and conclusion | [C12 — Validation execution](docs/evidence-and-evolution.md#c12--validation-execution) — method A (observed user tasks) chosen and prepared; **NOT RUN** as of 2026-12-08: no session with a participant outside the team has taken place yet |
@@ -113,7 +102,8 @@ relative to `src/reservations/`. Every test name with its result: [docs/logs/tes
   every status write is in `lifecycle.py` inside one `IMMEDIATE` transaction, checked by
   `scripts/check_architecture.py`; the admin is view-only since CR-01). It is verified for sequential Confirm
   and Approve, a real two-thread Confirm × Confirm race and the admin (tests that fail on the old code and
-  pass on the new one); the whole check passes in GitHub Actions and in a clean checkout by the author
+  pass on the new one); the whole check passes in GitHub Actions and in clean checkouts by both members, one of them
+  independent of the author
   ([C09](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record)).
 - **Most important engineering decision and its trade-off:**
   [ADR-01](docs/architecture-and-decisions.md#adr-01--where-the-authoritative-confirmation-decision-is-made-and-what-enforces-br-02-under-concurrency)
@@ -124,13 +114,15 @@ relative to `src/reservations/`. Every test name with its result: [docs/logs/tes
   5 s lock limit, and no protection for writes outside the application.
 - **What is still incomplete, failed, blocked or not verified?** R-03 (a): a write lock held over 5 s
   returns `500` instead of a defined refusal (not tested). An Approve × Confirm race is not tested (R-03 (b)).
-  Expiry has no scheduler. No authentication (D6/D7). The peer review of CR-01 and an independent clean
-  checkout by the second member are outstanding at the time of writing (C09 conditions 2–3), hence
-  CONDITIONAL; GitHub Actions passed. C12: the validation with a participant outside the team is prepared
+  Expiry has no scheduler. No authentication (D6/D7). Two optional admin tests suggested in the peer review (a
+  non-superuser staff user, bulk delete) are not added, and staff have no BR-02-safe data-repair path
+  (repair = raw shell or SQL, out of scope). C12: the validation with a participant outside the team is prepared
   but NOT RUN, so it is not validated whether an unfamiliar developer reaches a binding booking (task A1).
   Practical limit: a single-user development deployment (`runserver`, SQLite).
-- **Release decision:** **CONDITIONAL** for the stated scope (a single-instance demonstration of the
-  six operations of v0.2), owner Tobias Janča. Reasons and evidence:
-  [C09 — release candidate decision](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record).
-  It becomes READY when the conditions listed there are evidenced; a production release would further
-  require authentication (D6/D7) and a production server.
+- **Release decision:** **READY** for the stated scope (a single-instance demonstration of the six
+  operations of v0.2 on `v1.0-rc1`), owner Tobias Janča, 2026-12-08: CONDITIONAL on 2026-12-07, and all
+  three conditions set then are now evidenced — green GitHub Actions, the peer review of CR-01 and an
+  independent clean checkout by the second member
+  ([C09 — release candidate decision](docs/evidence-and-evolution.md#c09--integration-ci-and-release-record)).
+  READY does not cover production use, which would further require authentication (D6/D7) and a
+  production server, and it does not rest on C12, which was not run.

@@ -649,9 +649,9 @@ Contingency and triggers are unchanged.
 **Update 2026-12-08 (final submission).** (1) held: the only product change after CP1 was the
 highest-priority action (R-01 → CR-01). (2) held: every claim is re-checked by `scripts/ci.sh`, also in
 GitHub Actions (C09). (3) the work plan was never written. The risk materialised: R-03 (a)–(c) were not
-done, and on 2026-12-08 the second member's peer review and independent clean checkout (C08/C09) and
-the C12 session were still outstanding; following the contingency, they are reported as not done instead
-of as done. **Actual residual: NOT VERIFIED, stays MEDIUM (4).** The instructor granted the team an
+done, and on the morning of 2026-12-08 the second member's peer review and independent clean checkout
+(C08/C09) and the C12 session were still outstanding; following the contingency, they were reported as
+not done until they happened — the review and the clean checkout were done that evening (C09). **Actual residual: NOT VERIFIED, stays MEDIUM (4).** The instructor granted the team an
 exception to work as two members (no written record in this repository).
 
 **Outcome of the part C action plan (slide 05), 2026-12-08.** P1 (R-01, lock the admin): done, and wider
@@ -870,9 +870,10 @@ re-run: AC-06 = TC-C08-01/02, the 80 tests that existed before (REQ-04 race test
 ADR-01 architecture rules. N/A: schema (no model change; `makemigrations --check` → `No changes
 detected`), API contract (no endpoint, status code or body changed).
 
-**Peer review.** Reviewer: Pavel Marszalek — **PENDING** (Tobias Janča reviews the change with him in
-person; the verdict and any challenged point are added here). Until then only the author's own check
-exists: the diff touches `ReservationAdmin` only; `CompanionAdmin` is unchanged; the three methods
+**Peer review.** Reviewer: Pavel Marszalek — **APPROVED** on 2026-12-08T17:26Z in PR #4 (head `0fe3716`),
+before he merged it into `main` (`325625f`, 17:27Z). The verdict, the confirmed assumption and the
+disposition of his six non-blocking remarks are in the [Change Card](intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02);
+export [logs/c08-pr4-review.txt](logs/c08-pr4-review.txt). The author's own check before that: the diff touches `ReservationAdmin` only; `CompanionAdmin` is unchanged; the three methods
 deny add/change/delete regardless of the user, so they also bind a superuser (AC-05); view permission is
 untouched (AC-01).
 
@@ -927,7 +928,9 @@ read the committed state from the SQLite file with `scripts/readback.py` (standa
     **`success`** — [run 47844974125](https://github.com/palcat13/SWI-Projekt/actions/runs/47844974125).
   - push of branch `c08-c12-final` → commit `4f61ea5` (the commit that recorded these runs), created
     2026-12-07T14:49:54Z: conclusion **`success`** — run 47846572376.
-  - Run, job and step conclusions of all three runs are exported from the public GitHub API into
+  - 2026-12-08: commit `0fe3716` (push, run 48054827078; pull request #4, run 48055187232) and the merge
+    commit `325625f` on `main` (run 48118536719): all **`success`**.
+  - Run, job and step conclusions of all six runs are exported from the public GitHub API into
     [logs/c09-github-actions-runs.txt](logs/c09-github-actions-runs.txt) (2026-12-08); the raw job log needs a
     signed-in GitHub account and is not included. Because `ci.sh` runs under `set -euo pipefail`, a
     `success` of the step "Build and test" means every check in it exited 0.
@@ -943,8 +946,14 @@ read the committed state from the SQLite file with `scripts/readback.py` (standa
   The log holds only that `scripts/ci.sh` output; the clone, `pip install`, `migrate`, the smoke requests and
   the final `git status` were observed in the same session but not logged.
 - **Limit:** not independent — same person and machine as the author, cloned from the local repository
-  because the branch was not pushed yet. An independent clean checkout by Pavel Marszalek: requested on
-  2026-12-08, **outstanding** at the time of writing.
+  because the branch was not pushed yet.
+- **Independent clean checkout, 2026-12-08, by Pavel Marszalek** on his own machine (Arch Linux, x86_64,
+  CPython 3.14.7): a fresh `git clone --branch c08-c12-final` into an empty directory at `0fe3716`
+  (`src/`, the lock and the runtime are identical to `v1.0-rc1`), a venv installed from
+  `requirements-lock.txt`, then `PY=python scripts/ci.sh` → system check no issues, `No changes detected`,
+  architecture rules hold, **`85 passed in 15.01s`**, TC-C08-01/02 **`VERDICT PASS`**,
+  `== all checks passed`, exit 0. Full output as he posted it on PR #4:
+  [logs/c09-clean-checkout-pavel-0fe3716.txt](logs/c09-clean-checkout-pavel-0fe3716.txt).
 
 **Artifact identity.** Tag `v1.0-rc1` → commit `450d5e8`. Source archive `git archive --format=zip
 --prefix=rent-a-partner-v1.0-rc1/ v1.0-rc1` (git 2.34.1): 289 105 bytes, SHA-256
@@ -972,6 +981,14 @@ Any failure among them turns the decision into HOLD.
 above). It also repeats the build and the whole suite from a clean checkout on a machine other than the
 author's, but not by another person, so it does not replace (3). The decision stays **CONDITIONAL** on (2)
 and (3).
+
+*Update 2026-12-08T17:30Z:* conditions (2) and (3) are met — Pavel Marszalek approved CR-01 in PR #4 (see
+"Peer review" above) and his independent clean checkout passed `scripts/ci.sh` (see "Independent
+reproducer" above); GitHub Actions also passed on the merge into `main`. None of his remarks blocks the
+release: two are deferred follow-up tests, one is a corrected sentence in the Change Card.
+**Release candidate decision: READY** for the stated scope — a single-instance demonstration of the six
+operations of v0.2 on `v1.0-rc1` — owner Tobias Janča. It does not cover production use (authentication
+D6/D7, a production server) or the C12 validation, which is recorded separately.
 
 ---
 

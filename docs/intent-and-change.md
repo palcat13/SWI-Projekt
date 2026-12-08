@@ -86,7 +86,7 @@ Test cases and their executions: [C08 — Controlled Change test cases](evidence
 [R-01](evidence-and-evolution.md#r-01--the-django-admin-edits-reservations-around-the-lifecycle-and-br-02),
 Security / Privacy, MEDIUM 3, action P1 of the C07–C08 status report) and decision (b) on slide 01 of the
 status report: *must BR-02 hold for the Django admin too?* Answer of Tobias Janča (2026-12-07): **yes**;
-Pavel Marszalek's view is pending (see the peer review line below). BR-02 is the main
+Pavel Marszalek (peer review, 2026-12-08): **yes** as well (see the peer review line below). BR-02 is the main
 invariant of the project (C07 part A); a booking system whose staff screen can store a double booking
 without any error does not keep the promise "one companion is never booked twice".
 
@@ -147,7 +147,7 @@ tests and documents that state the admin's behaviour.
 | Data / schema / migration | **NO IMPACT** — no model change. Rows already stored are not reinterpreted. Local databases in which someone edited reservations through the admin before the change are untrusted (R-01 contingency: recreate them) | `makemigrations --check` → no changes | C09 record |
 | Configuration / CI / release | **CHECK** — no setting changes for CR-01. The release identity (lock file, runtime, CI) is built in C09 for the whole product, not for this CR | Release manifest | C09 record |
 | Tests / integration / risks | **CHANGE** — new `src/reservations/tests/test_admin.py` (AC-01 … AC-05, through the real admin views and a raw SQL read of the stored row); regression TC-C08-01/02; R-01 actual residual re-assessed only after the tests pass | 5 new tests, written and run against the before code first | C08 TC records, C09 record |
-| Operation / recovery | **CHECK** — staff lose the admin as a data-repair tool; the remaining repair path is a developer running the Lifecycle functions in `manage.py shell` (they keep BR-02). Rollback = revert the commit, no data to migrate back | Note in the C09 record | Tobias Janča |
+| Operation / recovery | **CHECK** — staff lose the admin as a data-repair tool. The Lifecycle functions in `manage.py shell` keep BR-02, but they only perform the normal transitions with their actor and time checks (`FORBIDDEN_ACTOR`, `TOO_LATE` inside the BR-03 window) and cannot move an interval or change the companion, so real repair means raw shell or SQLite writes, which bypass BR-02 (ADR-01 consequence 2, out of scope). Reopen trigger: real staff need to repair data — that needs a designed staff operation. *(Reworded 2026-12-08 after the peer review, remark 3.)* Rollback = revert the commit, no data to migrate back | Note in the C09 record | Tobias Janča |
 | User / Administrator | **CHECK** — the Administrator sees reservations but cannot edit them; this matches the specified role | AC-01 | test_admin |
 
 **Alternatives and comparable criteria.**
@@ -165,10 +165,24 @@ tests and documents that state the admin's behaviour.
 double booking or a state the statechart forbids, silently (TC-C08-03 shows it on `9ba8f7c`). The only
 compensation is a procedural rule ("do not edit reservations in `/admin/`"), which nothing enforces.
 
-**Peer reviewer and challenged assumption.** Pavel Marszalek — **PENDING**: Tobias Janča discusses the
-decision with him in person (review requested on 2026-12-08, outstanding at the time of writing). Assumption put to the reviewer: *the Administrator needs no write access to
-reservations* (basis: the actor table of the specification). This line is updated with his verdict; until
-then the decision is the author's own.
+**Peer reviewer and challenged assumption.** Pavel Marszalek — **APPROVED** on 2026-12-08 (17:26Z) in
+PR #4 on commit `0fe3716` (`src/` identical to `v1.0-rc1`), before he merged it into `main`; export
+[logs/c08-pr4-review.txt](logs/c08-pr4-review.txt). Verdict: he agrees with option A, and to decision (b)
+— must BR-02 hold for the admin too — **yes**. Assumption put to the reviewer: *the Administrator needs no
+write access to reservations* (basis: the actor table of the specification) — **confirmed**: every
+legitimate write to a reservation already has an owned operation (OP-01 create, confirm, approve/reject,
+OP-04 cancel, expiry), and a withdrawal is OP-04 Cancel, which keeps the record, so no hard delete is
+needed. Scope of the review: CR-01 in depth (`admin.py`, `test_admin.py`, this card, the ADR-01 note,
+TC-C08-03, R-01), the rest of PR #4 briefly, plus an independent clean checkout (C09).
+
+| Reviewer's remark (none blocking) | Disposition |
+|---|---|
+| 1. A staff user who is not a superuser but holds `change_reservation` is not tested | **DEFER** — the three methods return `False` for every user, so the code covers the case; a test would change `src/` after the release candidate. Follow-up test |
+| 2. Bulk delete (`delete_selected`) is closed but not tested | **DEFER** — Django offers the action only when `has_delete_permission` is true; a test would change `src/` after the release candidate. Follow-up test |
+| 3. The recovery row promised a BR-02-safe repair path that does not exist | **ACCEPTED** — the row "Operation / recovery" above is reworded; "real staff need to repair data" is the reopen trigger |
+| 4. This line said PENDING | **ACCEPTED** — updated here and in the C09 record |
+| 5. R-01 owner and the planned treatment B | **ACCEPTED** — Pavel Marszalek agrees with dropping B and with moving R-01 to Tobias Janča |
+| 6. The review covers CR-01 in depth, the rest of the PR only briefly | Noted — stated as the scope of the review above |
 
 **Decision:** **ACCEPT option A**, owner Tobias Janča (author of the change; R-01 owner moved from Pavel
 Marszalek), 2026-12-07. Reason: it meets all acceptance conditions with the smallest change, it makes the
