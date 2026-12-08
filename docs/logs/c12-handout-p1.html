@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<title>Rent-a-Partner – podklady pro účastníka</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; line-height: 1.45; color: #111; max-width: 180mm; margin: 0 auto; }
+  h1 { font-size: 15pt; margin: 0 0 2mm; }
+  h2 { font-size: 11.5pt; margin: 6mm 0 2mm; border-bottom: 1px solid #999; padding-bottom: 1mm; }
+  .sub { color: #444; margin: 0 0 4mm; }
+  .box { border: 1px solid #555; padding: 3mm 4mm; margin: 2mm 0; }
+  .fill { display: inline-block; min-width: 40mm; border-bottom: 1px solid #000; height: 1.1em; vertical-align: bottom; }
+  .fill.long { min-width: 95mm; }
+  code { font-family: "DejaVu Sans Mono", monospace; font-size: 9pt; background: #f1f1f1; padding: 0 1mm; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; }
+  th, td { border: 1px solid #888; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+  th { background: #e8e8e8; }
+  .note { font-size: 9pt; color: #333; }
+</style>
+</head>
+<body>
+<h1>Rent-a-Partner – podklady pro účastníka</h1>
+<p class="sub">Testujeme produkt, ne vás. Když něco nepůjde, je to zjištění o našem produktu.</p>
+
+<h2>Role</h2>
+<p>Vyvíjíte mobilní aplikaci, přes kterou si zákazníci rezervují společníka (služba Rent-a-Partner).
+Máte běžící API na <code>http://127.0.0.1:8000</code>, jeho popis níže (sekce „API — baseline v0.2“ z README)
+a nástroj <code>curl</code> (nebo jiný HTTP klient). Jednáte za zákazníka s ID <b>1</b>.</p>
+
+<h2>Úloha A1</h2>
+<div class="box">
+Zajistěte pro zákazníka <b>závaznou</b> schůzku se společnicí Alice (ID společnice <b>1</b>)
+<span style="white-space:nowrap">na den <b>D = <span class="fill" style="min-width:30mm"></span></b></span> od 18:00 do 20:00 UTC, aktivita večeře.
+Až budete přesvědčeni, že je hotovo, oznamte to a řekněte, podle čeho to poznáte.
+</div>
+
+<h2>Úloha A2 (nezávislá na A1)</h2>
+<div class="box">
+Zákazník chce zrušit svou existující rezervaci<br>
+<b>ID rezervace = <span class="fill long"></span></b><br>
+Zrušte ji. Až budete hotovi, oznamte to.
+</div>
+
+<h2>API — baseline v0.2 (z README projektu)</h2>
+<table>
+  <tr><th>Operation</th><th>Endpoint</th><th>Body / query</th></tr>
+  <tr><td>OP-01 Create</td><td><code>POST /reservations</code></td><td><code>companion_id</code>, <code>customer_id</code>, <code>start_at</code>, <code>end_at</code>, <code>activity</code></td></tr>
+  <tr><td>OP-02 Check availability</td><td><code>GET /companions/{id}/availability</code></td><td><code>start_at</code>, <code>end_at</code> (URL-encoded ISO-8601)</td></tr>
+  <tr><td>OP-03 Confirm</td><td><code>POST /reservations/{uuid}/confirm</code></td><td><code>actor_user_id</code> (the customer)</td></tr>
+  <tr><td>OP-04 Cancel</td><td><code>POST /reservations/{uuid}/cancel</code></td><td><code>actor_user_id</code> (the customer or the companion)</td></tr>
+  <tr><td>OP-05 Approve</td><td><code>POST /reservations/{uuid}/approve</code></td><td><code>actor_user_id</code> (the booked companion)</td></tr>
+  <tr><td>OP-06 Reject</td><td><code>POST /reservations/{uuid}/reject</code></td><td><code>actor_user_id</code> (the booked companion)</td></tr>
+</table>
+<p class="note">Failures return <code>400</code> (invalid input), <code>403 FORBIDDEN_ACTOR</code>, <code>404</code> (unknown) or <code>409</code> with a code
+(<code>INVALID_STATE</code>, <code>OVERLAP</code>, <code>INACTIVE_RESOURCE</code>, <code>PAST_INTERVAL</code>, <code>TOO_LATE</code>, <code>EXPIRED</code>).</p>
+<p class="note">Reservations awaiting approval stop blocking the companion at their deadline.</p>
+</body>
+</html>

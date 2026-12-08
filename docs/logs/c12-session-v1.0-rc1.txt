@@ -1,0 +1,72 @@
+C12 validation session, method A (observed user tasks) - raw evidence
+=====================================================================
+Date: 2026-12-08 (session about 22:24-22:28 CET = 21:24-21:28 UTC)
+Tested version: tag v1.0-rc1 = commit 450d5e8, sandbox from `scripts/sandbox.sh v1.0-rc1 /tmp/c12`,
+local `runserver` at http://127.0.0.1:8000, Python 3.14.7 venv, Arch Linux.
+Participant: P1 (an acquaintance outside the team, proxy for an integrating developer, consent given
+orally before the start). No name or other personal data is recorded.
+Observer: Pavel Marszalek.
+
+Recording note: the observer's `script` recording of the observer's own terminal did not capture P1's terminal,
+so it was discarded. Section 2 is P1's terminal as copied by the observer right after the session,
+unedited (the copy has two garbled prompt lines where the shell redrew the line).
+
+--- 1. Sandbox seed output (before the session) --------------------------------
+CUSTOMER_ID=1
+ALICE_ID=1
+ALICE_USER_ID=2
+BEA_ID=2
+BEA_USER_ID=3
+SEED_ID=ddf43df8-9100-43a2-a0ec-3187a289ce3a
+DAY=2026-12-15
+DB=/tmp/c12/src/db.sqlite3
+
+--- 2. P1's terminal (copied as is) --------------------------------------------
+palcki@archpccurl -X POST "http://127.0.0.1:8000/reservations" \ns" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "companion_id": 1,
+    "customer_id": 1,
+    "start_at": "2026-12-15T18:00:00Z",
+    "end_at": "2026-12-15T20:00:00Z",
+    "activity": "DINNER"
+  }'
+{"id":"47dd2964-8d38-409d-85e0-c80d30645b81","status":"DRAFT"}[palcki@archpc ~]$ 
+[palcki@archpc ~]$ 
+[palcki@archpc ~]$ curl -X POST "http://127.0.0.1:8000/reservations/47dd2964-8d38-409d-85e0-c80d30645b81/confirm" \
+  -H "Content-Type: application/json" \
+  -d '{               
+    "actor_user_id": 1
+  }'
+{"id":"47dd2964-8d38-409d-85e0-c80d30645b81","status":"CONFIRMED","approval_deadline":null}[palcki@archpccurl -X POST "http://127.0.0.1:8000/reservations/ddf43df8-9100-43a2-a0ec-3187a289ce3a/cancel" \el" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "actor_user_id": 1
+  }'
+{"id":"ddf43df8-9100-43a2-a0ec-3187a289ce3a","status":"CANCELLED","approval_deadline":null}[palcki@archpc ~]$ 
+
+--- 3. Independent read-back after the session (stored state) ------------------
+$ python -I scripts/readback.py /tmp/c12/src/db.sqlite3 --no-overlap
+readback id=ddf43df8910043a2a0ec3187a289ce3a companion=1 status=CANCELLED [2026-12-15 14:00:00, 2026-12-15 15:00:00)
+readback id=47dd29648d38409d85e0c80d30645b81 companion=1 status=CONFIRMED [2026-12-15 18:00:00, 2026-12-15 20:00:00)
+readback BR-02 overlapping CONFIRMED pairs: 0
+readback RESULT OK
+exit 0
+$ python -I scripts/readback.py /tmp/c12/src/db.sqlite3 --expect ddf43df8-9100-43a2-a0ec-3187a289ce3a=CANCELLED --no-overlap
+readback id=ddf43df8910043a2a0ec3187a289ce3a companion=1 status=CANCELLED [2026-12-15 14:00:00, 2026-12-15 15:00:00)
+readback BR-02 overlapping CONFIRMED pairs: 0
+readback RESULT OK
+exit 0
+
+--- 4. Stored timestamps (UTC), the timing source -----------------------------
+$ sqlite3 /tmp/c12/src/db.sqlite3 "SELECT id, status, activity, customer_id, created_at, updated_at FROM reservations_reservation ORDER BY created_at"
+ddf43df8910043a2a0ec3187a289ce3a|CANCELLED|WALK|1|2026-12-08 21:24:35.672203|2026-12-08 21:27:33.234847
+47dd29648d38409d85e0c80d30645b81|CONFIRMED|DINNER|1|2026-12-08 21:27:04.135354|2026-12-08 21:27:22.245684
+Reading: seed created 21:24:35; P1 created the A1 reservation 21:27:04 (DRAFT), confirmed it 21:27:22
+(updated_at of 47dd...), cancelled the seed 21:27:33 (updated_at of ddf4...). The time before 21:27:04
+includes handing out the card and P1 looking up the curl syntax.
+
+--- 5. A2 availability check (run by the observer after the session, same server and DB; `date -u` run in the
+    same command right after it printed 21:32:21) ---
+$ curl -s -w ' HTTP %{http_code}' "http://127.0.0.1:8000/companions/1/availability?start_at=2026-12-15T14:00:00Z&end_at=2026-12-15T15:00:00Z"
+{"companion_id":1,"start_at":"2026-12-15T14:00:00Z","end_at":"2026-12-15T15:00:00Z","available":true,"companion_active":true,"blocking_reservations":[]} HTTP 200

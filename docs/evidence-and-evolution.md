@@ -651,7 +651,8 @@ highest-priority action (R-01 → CR-01). (2) held: every claim is re-checked by
 GitHub Actions (C09). (3) the work plan was never written. The risk materialised: R-03 (a)–(c) were not
 done, and on the morning of 2026-12-08 the second member's peer review and independent clean checkout
 (C08/C09) and the C12 session were still outstanding; following the contingency, they were reported as
-not done until they happened — the review and the clean checkout were done that evening (C09). **Actual residual: NOT VERIFIED, stays MEDIUM (4).** The instructor granted the team an
+not done until they happened — the review and the clean checkout were done that evening (C09), and the
+C12 session took place later that evening ([C12](#c12--validation-execution)). **Actual residual: NOT VERIFIED, stays MEDIUM (4).** The instructor granted the team an
 exception to work as two members (no written record in this repository).
 
 **Outcome of the part C action plan (slide 05), 2026-12-08.** P1 (R-01, lock the admin): done, and wider
@@ -988,7 +989,8 @@ reproducer" above); GitHub Actions also passed on the merge into `main`. None of
 release: two are deferred follow-up tests, one is a corrected sentence in the Change Card.
 **Release candidate decision: READY** for the stated scope — a single-instance demonstration of the six
 operations of v0.2 on `v1.0-rc1` — owner Tobias Janča. It does not cover production use (authentication
-D6/D7, a production server) or the C12 validation, which is recorded separately.
+D6/D7, a production server) or the C12 validation, which is recorded separately (run on 2026-12-08 after this
+decision, see [C12](#c12--validation-execution)).
 
 ---
 
@@ -1095,8 +1097,8 @@ cancel an existing booking?
 
 | Task | Time / observed actions | Help | What P1 believes | Stored state (read-back) | Interpretation |
 |---|---|---|---|---|---|
-| A1 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
-| A2 | NOT RUN | NOT RUN | NOT RUN | NOT RUN | after execution |
+| A1 | 2026-12-08. P1 first looked up the `curl` syntax on their own, then `POST /reservations` (Alice, D `[18:00, 20:00)`, `DINNER` on the first try) → `201` `DRAFT`; got `DRAFT` back and, from the API table, knew the reservation still had to be confirmed; `POST …/confirm` with `actor_user_id: 1` → `200` `CONFIRMED`. No error response in P1's copied terminal. Stored times: created 21:27:04 UTC, confirmed 21:27:22 UTC; the start of the task was not timed (seed 21:24:35, card handed out after it), so A1 incl. the `curl` lookup took at most 2 min 47 s | None (the `curl` syntax was found by P1 alone, not explained) | "Je CONFIRMED, tak platí" (it is `CONFIRMED`, so it holds) — the right reason | `47dd2964…` Alice D `[18:00, 20:00)` `DINNER` customer 1 **`CONFIRMED`**; BR-02 overlapping pairs 0 | **Success** by the predefined criterion. The anticipated failure (stopping at a non-binding `DRAFT`) did not happen. P1 named the API table as the source; whether the `DRAFT` in the response also prompted it was not asked |
+| A2 | Put `SEED_ID` into `POST /reservations/{uuid}/cancel` with `actor_user_id: 1` → `200` `CANCELLED`; stored 21:27:33 UTC, 11 s after A1 | None | Not recorded (P1 was not asked why they considered A2 done) | `ddf43df8…` **`CANCELLED`** (`--expect` OK); availability D `[14:00, 15:00)` → `available: true` (checked by the observer at 21:32 UTC, after the session — P1 did not check it) | **Success** by the predefined criterion |
 
 ## B — Structured interview + use of the product
 
@@ -1193,16 +1195,34 @@ exercises Cancel, and it needs no simulated time.
 6. Fill the recording form A and the record below. Keep the session's requests, responses and read-backs
    (terminal output) in `docs/logs/c12-session-v1.0-rc1.txt`, with no personal data of P1.
 
-**Status 2026-12-08: NOT RUN** — the session with a participant outside the team has not taken place yet.
-Protocol amendments before execution: none so far (any change is recorded here before the session).
+**Status: RUN on 2026-12-08** (one session, method A, participant P1). Raw evidence: [`docs/logs/c12-session-v1.0-rc1.txt`](logs/c12-session-v1.0-rc1.txt).
+
+Protocol amendments before execution (decided and prepared before the session, but written down here only after it):
+- P1 got a one-page handout = participant card A (same tasks and role; the reference to the README
+  reads "its description below" because the API section is printed on the same page, and `SEED_ID` is
+  shown as "ID rezervace = …" filled in by hand) + the README section "API — baseline
+  v0.2" without its last two items: the `manage.py expire_pending_approvals` command (an operator command,
+  not part of the integrating developer's API) and the link to `docs/specification.md` (P1 gets no
+  internal documents). The table of operations and the failure codes were given in full. The handout as
+  given is kept in [`docs/logs/c12-handout-p1.html`](logs/c12-handout-p1.html) (D and the reservation ID
+  were filled in by hand).
+- The participant is an acquaintance outside the team, not a student of another team as the shared
+  context of C11 expected; C12 allows this, P1 is recorded as a proxy.
+
+Deviations during execution:
+- The read-back (step 5) was run once after both tasks, not after each task; nothing was changed in
+  between, so the stored state it shows is the state after A1 and A2. The A2 availability check was run
+  by the observer after the session.
+- The observer's own `script` recording (step 6) did not capture P1's terminal; P1's terminal was
+  copied right after the session instead (section 2 of the log), and the `runserver` output was not kept.
 
 **Record (filled after the real session):**
 
 | Item | Evidence |
 |---|---|
 | Method and question | A — observed user tasks; question and protocol in [C11 A](#a--observed-user-tasks) |
-| Execution | **NOT RUN** — date, tested tag, P1 role (proxy), consent obtained (yes/no), conditions |
-| Results | **NOT RUN** — A1/A2 actions, help, P1's belief, read-back |
-| Findings | **NOT RUN** |
-| Decision | **NOT RUN** — keep / change / verify further, and why |
-| Limits | One proxy participant; API only; local instance; no generalisation |
+| Execution | 2026-12-08, about 22:24–22:28 CET; tag **`v1.0-rc1`** (`450d5e8`) in a fresh sandbox (`scripts/sandbox.sh v1.0-rc1 /tmp/c12`, D = 2026-12-15), local `runserver`, Python 3.14.7, Arch Linux; P1 = an acquaintance outside the team who had not seen the application, **proxy** for an integrating developer; consent given orally before the start; P1 used `curl` on the observer's computer; observer Pavel Marszalek; P1 had the handout and the running API, and looked up the `curl` syntax on their own outside the handout; no project documents |
+| Results | See [Recording form — A](#a--observed-user-tasks). A1: `201 DRAFT` → P1 confirmed on their own → `200 CONFIRMED`, stored `CONFIRMED`, no help, P1's reason "it is `CONFIRMED`, so it holds". A2: `200 CANCELLED`, stored `CANCELLED`, the slot is free again (`available: true`). No error response in P1's copied terminal. Read-back and stored timestamps in [`docs/logs/c12-session-v1.0-rc1.txt`](logs/c12-session-v1.0-rc1.txt) |
+| Findings | (1) **Supports** the claim behind the declared completed function (Confirm): an unfamiliar developer with only the API table reached a **binding** booking and judged it binding for the right reason (the state, not the `201`). (2) **Does not confirm the anticipated risk** that users stop at `DRAFT` — for this one participant, who said the API table told them a confirmation was needed; we do not know whether the `DRAFT` in the response alone would have been enough. (3) **Documentation gap, not hit:** the handout lists no allowed values of `activity` (in the README they are only in the CP1 section and in the `DINNER` example of "Build & run", neither part of the API section); P1 wrote `DINNER` on the first try for "večeře", a less obvious activity could have produced a `400` |
+| Decision | **Keep** the two-step Create → Confirm with the Confirm row in the API table and the `status` in every response — together they led P1 to a binding booking without help. **Change (small, documentation):** list the allowed `activity` values in the README API table (finding 3); not done in `v1.0-rc1`. **Verify further:** the approval path (Bea, `PENDING_APPROVAL`) was not exercised — that is the place where "booked" and "binding" diverge most, so a next study should use C11 method B or D with a second participant |
+| Limits | One proxy participant, who finished both tasks within a few minutes, so nothing about typical or less experienced developers or about customers; API only, no GUI; local single-user instance; the approval path, concurrency and errors were not exercised; the start of each task was not timed (only stored timestamps); P1's terminal is a copy made by the observer, not a recording, and may be incomplete ("no error" rests on it; a `400` stores no row, so the DB cannot show it); no generalisation |
