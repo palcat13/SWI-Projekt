@@ -166,7 +166,7 @@ double booking or a state the statechart forbids, silently (TC-C08-03 shows it o
 compensation is a procedural rule ("do not edit reservations in `/admin/`"), which nothing enforces.
 
 **Peer reviewer and challenged assumption.** Pavel Marszalek — **PENDING**: Tobias Janča discusses the
-decision with him in person. Assumption put to the reviewer: *the Administrator needs no write access to
+decision with him in person (review requested on 2026-12-08, outstanding at the time of writing). Assumption put to the reviewer: *the Administrator needs no write access to
 reservations* (basis: the actor table of the specification). This line is updated with his verdict; until
 then the decision is the author's own.
 

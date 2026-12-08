@@ -1,0 +1,26 @@
+# Pull request #1 and its reviews, exported from the public GitHub REST API
+# exported (UTC): 2026-12-08T11:46:32Z
+# source: GET https://api.github.com/repos/palcat13/SWI-Projekt/pulls/1 and GET https://api.github.com/repos/palcat13/SWI-Projekt/pulls/1/reviews
+
+{
+  "number": 1,
+  "title": "C01: Django skeleton, CP1 POST /reservations, persistence spike",
+  "author": "palcat13",
+  "created_at": "2026-09-14T16:48:46Z",
+  "merged_at": "2026-09-14T16:52:49Z",
+  "merged_by": "SirValecekLuis",
+  "head_ref": "c01-django-skeleton",
+  "head_sha": "dcf7735be498c14654934b548e47955927a82f2f",
+  "base_ref": "main",
+  "merge_commit_sha": "999d210807d3e2b6a274ec10982f43725eba90ef",
+  "html_url": "https://github.com/palcat13/SWI-Projekt/pull/1",
+  "reviews": [
+    {
+      "reviewer": "SirValecekLuis",
+      "state": "APPROVED",
+      "submitted_at": "2026-09-14T16:52:39Z",
+      "commit_id": "dcf7735be498c14654934b548e47955927a82f2f",
+      "body": "Pecka"
+    }
+  ]
+}

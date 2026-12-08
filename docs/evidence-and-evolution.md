@@ -43,7 +43,7 @@ Does a `Reservation` survive a round trip through a real database (SQLite) via t
 - **Tests with local times must not assume a fixed offset.** Expected values are written directly in UTC (a lesson from the failed first run).
 - **The `start_at < end_at` invariant is enforced twice:** in the serializer (a friendly `400`) and as a DB constraint (a safety net against bypassing the API).
 - **Open (for the future pressure):** SQLite does not support row locking (`select_for_update`). The rule "confirmed reservations must not overlap" under concurrent confirmations is not verified yet. This is a future scaling concern outside our selected C pressure; moving to PostgreSQL would address it (see D3).
-- **Review:** the spike change (PR #1) was reviewed and approved by the second team member before merging; the tests were re-run on their checkout (see *Observed result*).
+- **Review:** the spike change (PR #1, author Pavel Marszalek, commit `dcf7735`) was approved by Tobias Janča (GitHub account `SirValecekLuis`) on 2026-09-14 at 16:52:39Z, 10 s before he merged it as `999d210`; the approval carries no review comments ("Pecka"). PR #1 also served as the task "C01 engineering spike"; no separate issue was created. Export: [logs/c01-pr1-review.txt](logs/c01-pr1-review.txt). The tests were re-run on his checkout (see *Observed result*).
 
 ---
 
@@ -161,7 +161,7 @@ Create (REQ-01), the cancellation boundary (REQ-05), idempotency (REQ-06), BR-01
 > BR-02 at approval runs in the same kind of transaction, but has no parallel test of its own.
 
 ## Commit / tag
-Baseline v0.2 was merged to `main` in PR #3, merge commit `e0f3ced`. The corrections from the team review (the OP-06 examples, the two activity diagrams, this evidence) follow in the review commit on top of it. The state of the application for CP1 is marked by the annotated tag **`v0.2`** — `git tag -l v0.2` on `main` must list it; if it does not, the tag was never pushed and this line is the place to notice it.
+Baseline v0.2 was merged to `main` in PR #3, merge commit `e0f3ced`. The corrections from the team review (the OP-06 examples, the two activity diagrams, this evidence) follow in the review commit on top of it. The state of the application for CP1 is marked by the annotated tag **`v0.2`** = `f764c83`, pushed (`git ls-remote --tags origin v0.2` lists it, checked 2026-12-08). **Approval of baseline v0.2:** Tobias Janča reviewed v0.1/v0.2 against the running application and approved it on 2026-09-21; the review commit `f764c83` records that review.
 
 ---
 
@@ -500,6 +500,7 @@ on the REQ-04 / BR-02 line be backed by a conclusion and an action.
   offers `companion`, `approval_requested_at` and `decided_by`, and the add view creates a reservation
   with any of them, so the treatment adds these three fields and `has_add_permission` → `False`.)*
 - **Status:** **NOT VERIFIED** — no mitigation exists, so nothing is verified as closed.
+- *Update 2026-12-08:* **closed by CR-01** ([C08](intent-and-change.md#c08--cr-01--controlled-change-card-the-reservation-admin-must-not-bypass-the-lifecycle-and-br-02)): the reservation admin is view-only since `29dbbc5` (`v1.0-rc1`). `src/reservations/tests/test_admin.py` fails on the before baseline `9ba8f7c` (3 failed, 2 passed, [log](logs/c08-tc-03-before-9ba8f7c.txt)) and passes on `v1.0-rc1` (5 passed, [log](logs/c09-test-admin-v1.0-rc1.txt)); see the [R-01](#r-01--the-django-admin-edits-reservations-around-the-lifecycle-and-br-02) update.
 
 **Actions / justified no-change decisions:** no code or document change follows from F1–F3; the reasons
 are above. No C06 finding was fixed in code; none is a nonconformity (see the criterion above the
@@ -531,10 +532,13 @@ stronger evidence than they are:
   R-01). `check_architecture.py` does not cover it. **NOT VERIFIED** (no mitigation) — see
   [Own observation](#own-observation-not-raised-by-c06--the-django-admin-bypasses-the-lifecycle-and-br-02)
   and [R-01](#r-01--the-django-admin-edits-reservations-around-the-lifecycle-and-br-02).
+  *Update 2026-12-08: closed by CR-01 (`29dbbc5`), see the R-01 update.*
 
 ## C07–C08 Risk Assessment (part B)
 
-**Reporting baseline:** tag `c08-review`, content commit `8eaeb40` on `main`, 2026-11-09 (the tag points at the follow-up commit that only records this hash) — the same baseline as
+**Reporting baseline:** tag `c08-review`, content commit `8eaeb40` on `main`, 2026-11-09 (the tag points at the follow-up commit that only records this hash; *correction 2026-12-08: the tag
+was created on 2026-12-07 and points at `9ba8f7c`, which differs from that follow-up `208a948` only by
+the final version of the presented PPTX; the code is `8eaeb40` in both*) — the same baseline as
 part A ([technical-design-review.md](technical-design-review.md#reporting-baseline)). `git diff --stat
 51111fa c08-review -- src scripts requirements.txt pytest.ini` lists only the new `scripts/demo_c08.sh`,
 so the code, the tests and the dependency list are the ones C06 assessed. The commands recorded
@@ -553,10 +557,10 @@ initial score. Owners and due dates were set by the team on 2026-11-08; every du
 
 | ID | Category | Initial | Strategy | Actual residual |
 |---|---|---|---|---|
-| [R-01](#r-01--the-django-admin-edits-reservations-around-the-lifecycle-and-br-02) | Security / Privacy | L=1, I=3 → MEDIUM (3) | MITIGATE | **NOT VERIFIED** — stays MEDIUM (3) |
-| [R-02](#r-02--a-fresh-install-pulls-different-dependency-versions) | Release / Operation | L=1, I=2 → LOW (2) | ACCEPT | LOW (2), unchanged |
-| [R-03](#r-03--req-04-is-verified-only-within-the-tested-limits) | Technical / Quality | L=3, I=3 → HIGH (9) | MITIGATE | L=1, I=3 → MEDIUM (3), partly verified |
-| [R-04](#r-04--a-two-person-team-carries-the-scope-of-a-larger-team) | People / Resources | L=2, I=2 → MEDIUM (4) | MITIGATE | **NOT VERIFIED** — stays MEDIUM (4) |
+| [R-01](#r-01--the-django-admin-edits-reservations-around-the-lifecycle-and-br-02) | Security / Privacy | L=1, I=3 → MEDIUM (3) | MITIGATE | L=1, I=1 → LOW (1), verified for the admin path (update 2026-12-07) |
+| [R-02](#r-02--a-fresh-install-pulls-different-dependency-versions) | Release / Operation | L=1, I=2 → LOW (2) | ACCEPT | L=1, I=1 → LOW (1) for installs from the lock (update 2026-12-07) |
+| [R-03](#r-03--req-04-is-verified-only-within-the-tested-limits) | Technical / Quality | L=3, I=3 → HIGH (9) | MITIGATE | L=1, I=3 → MEDIUM (3), partly verified; (a)–(c) not done, accepted (update 2026-12-08) |
+| [R-04](#r-04--a-two-person-team-carries-the-scope-of-a-larger-team) | People / Resources | L=2, I=2 → MEDIUM (4) | MITIGATE | **NOT VERIFIED** — stays MEDIUM (4); the risk materialised (update 2026-12-08) |
 
 ### R-01 — The Django admin edits reservations around the Lifecycle and BR-02
 
@@ -619,6 +623,14 @@ still drift, by design).
 | **Acceptance & contingency** | The MEDIUM residual is accepted for the CP1 defence; acceptance owner: the team (Rent-a-Partner). Reason: the demo has one user (assumption A-1) and a confirmation transaction holds the lock for milliseconds, far below 5 s. Contingency: a failing race test is a trigger, not something to re-run until it passes — stop claiming REQ-04 as verified, record an issue in this file, and update the part A / part C status |
 | **Monitoring / trigger** | Trigger: `test_concurrency.py` fails; a `500` with `database is locked` appears; `DATABASES` in `settings.py` changes; ADR-01 reconsider triggers (more than one concurrent user or a load test with overlapping confirmations, a second process writing the reservation table). A move to PostgreSQL: `transaction_mode` is SQLite-only, and without `select_for_update()` or the exclusion constraint both racing requests could win — a real double booking (ADR-01 addendum); then this risk must be assessed again |
 
+**Update 2026-12-08 (final submission).** None of (a), (b), (c) was done by CP2. On 2026-12-07 the
+team chose R-01 (CR-01) as the one controlled change of C08 and did not take up (a); (b) and (c) were not
+started. The race test still passes (local runs and GitHub Actions, C09). **Actual residual stays L=1,
+I=3 → MEDIUM (3), partly verified**; the busy-timeout case, Approve under concurrency and more than two
+writers remain NOT VERIFIED. Strategy for the submitted scope: **ACCEPT**, acceptance owner Tobias Janča,
+reason: a single-user demonstration (A-1), in which a confirmation holds the lock for milliseconds.
+Contingency and triggers are unchanged.
+
 ### R-04 — A two-person team carries the scope of a larger team
 
 | Item | Record |
@@ -634,6 +646,19 @@ still drift, by design).
 | **Acceptance & contingency** | Acceptance owner: the team (Rent-a-Partner). Contingency: if an action cannot be done in time, narrow it openly — keep the risk at its current score, mark the claim NOT VERIFIED and report it in part C, rather than present it as done |
 | **Monitoring / trigger** | Review at every seminar. Trigger: an action misses its due date, new mandatory scope arrives (CP2), or one member is unavailable for a longer time |
 
+**Update 2026-12-08 (final submission).** (1) held: the only product change after CP1 was the
+highest-priority action (R-01 → CR-01). (2) held: every claim is re-checked by `scripts/ci.sh`, also in
+GitHub Actions (C09). (3) the work plan was never written. The risk materialised: R-03 (a)–(c) were not
+done, and on 2026-12-08 the second member's peer review and independent clean checkout (C08/C09) and
+the C12 session were still outstanding; following the contingency, they are reported as not done instead
+of as done. **Actual residual: NOT VERIFIED, stays MEDIUM (4).** The instructor granted the team an
+exception to work as two members (no written record in this repository).
+
+**Outcome of the part C action plan (slide 05), 2026-12-08.** P1 (R-01, lock the admin): done, and wider
+than planned — the reservation admin is view-only (`29dbbc5`, CR-01). P2 (R-03, a "try again" refusal for a
+lock over 5 s): not done (see the R-03 update). P3 (CP2 work plan): not done (see above). P4 (R-02,
+fresh-install check): replaced by `requirements-lock.txt` and a clean checkout installed from it (C09).
+
 ### Issues (already happened)
 
 - **I-01 — The test database is one shared file.** `TEST.NAME` is `src/test_db.sqlite3`
@@ -645,7 +670,9 @@ still drift, by design).
   C01–C05: no claim covers parallel test runs, and the file is needed for the REQ-04 race test (ADR-01
   addendum). Workaround: one pytest at a time (part A states this; `scripts/demo_c08.sh` runs its pytest
   calls one after another). Possible fix: a per-process test database name, which needs a change in
-  `settings.py`. Owner: Pavel Marszalek. **Open.**
+  `settings.py`. Owner: Pavel Marszalek. **Open.** *Update 2026-12-08: still open (`TEST.NAME` unchanged in
+  `v1.0-rc1`); the README says to run one pytest process at a time and `scripts/ci.sh` runs a single one.
+  Accepted for the submission.*
 - **No open proven defect against C01–C05.** Checked today on `c5d90d9`: `pytest` → 80 passed,
   `check_architecture.py` → rules hold; C06 raised no nonconformity
   (see [above](#c06-internal-evidence-assessment)). The items in "Remaining evidence gaps" are missing evidence (NOT VERIFIED), not reproduced failures.
@@ -758,8 +785,8 @@ also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion o
 
 - **Test basis:** BR-01 (half-open intervals: `[10,11)` and `[11,12)` do not overlap), BR-02, OP-03
   postcondition (specification v0.2). Risk: N/A (regression basis of CR-01, AC-06).
-- **Command:** `PY=.venv/bin/python ORACLE_PY=/usr/bin/python3.14 scripts/tc_c08.sh 9ba8f7c` (from the
-  repository root; real HTTP to `manage.py runserver` of the exported revision on `127.0.0.1:8765`).
+- **Command:** `PY="$PWD/.venv/bin/python" ORACLE_PY=/usr/bin/python3.14 scripts/tc_c08.sh 9ba8f7c` (from the
+  repository root; `PY` must be an absolute path, because `sandbox.sh` changes into the export; real HTTP to `manage.py runserver` of the exported revision on `127.0.0.1:8765`).
 - **Preconditions / data:** fresh sandbox; Alice is active and needs no approval; customer `test-customer`
   is the actor; day `2026-12-14`.
 
@@ -769,7 +796,7 @@ also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion o
 | 2 | Independent read of the stored state | B1 `CONFIRMED`, B2 `DRAFT`, 0 overlapping `CONFIRMED` pairs | B1 `c02a2d86…` `CONFIRMED`, B2 `09f5ffa8…` `DRAFT`, 0 pairs | `readback RESULT OK` |
 | 3 | `POST /reservations/B2/confirm` `{"actor_user_id": customer}` | `200`, `status = CONFIRMED` | `200 CONFIRMED` | script output |
 | 4 | Independent read of the committed state | B1 and B2 `CONFIRMED`, 0 overlapping pairs | both `CONFIRMED` `[10:00, 11:00)` / `[11:00, 12:00)`, 0 pairs | `readback RESULT OK` |
-| 5 | Repeat from a fresh sandbox | same result | 4 more runs (11:20:53Z – 11:21:03Z), 0 mismatches, `VERDICT PASS` each | loop over the same command |
+| 5 | Repeat from a fresh sandbox | same result | 4 more runs (11:20:53Z – 11:21:03Z), 0 mismatches, `VERDICT PASS` each | loop over the same command; console output of the repeats not kept (the log holds run 1) |
 
 - **Postcondition / oracle:** both rows `CONFIRMED` in the SQLite file, no overlapping `CONFIRMED` pair.
 - **Verdict:** **PASS** (5 of 5 runs). Raw output of run 1 (both TC-C08-01 and TC-C08-02):
@@ -787,7 +814,7 @@ also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion o
 | 2 | Independent read of the initial state | the intervals overlap in time, but only B1 is `CONFIRMED` | B1 `17d335a2…` `CONFIRMED`, B2 `b88fd4a2…` `DRAFT`, 0 pairs | `readback RESULT OK` |
 | 3 | `POST /reservations/B2/confirm` | `409`, `error = OVERLAP` | `409 OVERLAP` | script output |
 | 4 | Independent read after the refusal | B1 unchanged `CONFIRMED`, B2 `DRAFT`, 0 pairs | B1 `CONFIRMED`, B2 `DRAFT`, 0 pairs | `readback RESULT OK` |
-| 5 | Repeat from a fresh sandbox | same result | 4 more runs, 0 mismatches | loop over the same command |
+| 5 | Repeat from a fresh sandbox | same result | 4 more runs, 0 mismatches | loop over the same command; console output of the repeats not kept (the log holds run 1) |
 
 - **Verdict:** **PASS** (5 of 5 runs).
 - **Not covered:** a refusal caused by a live `PENDING_APPROVAL` (covered by `tests/test_availability.py`).
@@ -799,7 +826,8 @@ also checks BR-02 on all stored rows (no two `CONFIRMED` rows of one companion o
   new CR-01 oracle, run against the **old** code to show that it detects the problem.
 - **Command:** `git archive 9ba8f7c | tar -x -C DIR`, copy the new
   `src/reservations/tests/test_admin.py` into `DIR`, then in `DIR`:
-  `.venv/bin/python -m pytest -p no:cacheprovider src/reservations/tests/test_admin.py -rA`.
+  `"$REPO/.venv/bin/python" -m pytest -p no:cacheprovider src/reservations/tests/test_admin.py -rA`
+  (`$REPO` = the main checkout; the export has no virtual environment).
   Through the real Django admin views (pytest-django `admin_client`, a logged-in **superuser**), on the
   exported tree's own test database; the stored row is read with raw SQL, not through the response.
 
@@ -851,9 +879,9 @@ untouched (AC-01).
 | Test ID | Accepted oracle | Exact command / data | Expected | Actual | Result | Evidence |
 |---|---|---|---|---|---|---|
 | New behaviour — AC-02, AC-05 | admin change of an overlapping `DRAFT` to `CONFIRMED` refused, stored row unchanged, 0 overlapping pairs (raw SQL) | `pytest src/reservations/tests/test_admin.py` (superuser `admin_client`) | `403`, `DRAFT`, 0 | `403`, `DRAFT`, 0 | **PASS** | [c09-test-admin-v1.0-rc1.txt](logs/c09-test-admin-v1.0-rc1.txt) |
-| New behaviour — AC-03 | admin add refused, row count unchanged | same file | `403`, 1 row | `403`, 1 row | **PASS** | suite run below |
-| New behaviour — AC-04 | admin delete refused, row stays | same file | `403`, row present | `403`, row present | **PASS** | suite run below |
-| New behaviour — AC-01 | list + detail visible; companion profile editable and stored | same file | `200`/`200`; `302`, stored | as expected | **PASS** | suite run below |
+| New behaviour — AC-03 | admin add refused, row count unchanged | same file | `403`, 1 row | `403`, 1 row | **PASS** | [test_admin log](logs/c09-test-admin-v1.0-rc1.txt), [per-test log](logs/tests-verbose-v1.0-rc1-src.txt) |
+| New behaviour — AC-04 | admin delete refused, row stays | same file | `403`, row present | `403`, row present | **PASS** | [test_admin log](logs/c09-test-admin-v1.0-rc1.txt), [per-test log](logs/tests-verbose-v1.0-rc1-src.txt) |
+| New behaviour — AC-01 | list + detail visible; companion profile editable and stored | same file | `200`/`200`; `302`, stored | as expected | **PASS** | [test_admin log](logs/c09-test-admin-v1.0-rc1.txt), [per-test log](logs/tests-verbose-v1.0-rc1-src.txt) |
 | Negative control | the same 5 tests on the **before** code | TC-C08-03 | 3 fail, 2 pass | 3 failed, 2 passed | **as expected** | [TC-C08-03](#tc-c08-03--admin-write-paths-on-the-before-baseline-negative-control) |
 | C08 regression TC-01 | touching intervals both `CONFIRMED` (BR-01) | `PY=python scripts/tc_c08.sh v1.0-rc1` | `200 CONFIRMED`, read-back OK | `200 CONFIRMED`, read-back OK, `VERDICT PASS` | **PASS** | local CI run below |
 | C08 regression TC-02 | overlap → `409 OVERLAP`, stays `DRAFT` (BR-02) | same | `409 OVERLAP`, `DRAFT` | `409 OVERLAP`, `DRAFT` | **PASS** | local CI run below |
@@ -897,8 +925,11 @@ read the committed state from the SQLite file with `scripts/readback.py` (standa
   - push of branch `c08-c12-final` → commit `437a057` (`v1.0-rc1` plus documents and the one-line hash fix
     in `ci.sh`, `tc_c08.sh`, `ops_c10.sh`; `src/` unchanged), 2026-12-07T14:41:57Z–14:42:52Z: conclusion
     **`success`** — [run 47844974125](https://github.com/palcat13/SWI-Projekt/actions/runs/47844974125).
-  - Read from the public GitHub API (run and step conclusions); the raw job log needs a signed-in GitHub
-    account and is not copied into `docs/logs/`. Because `ci.sh` runs under `set -euo pipefail`, a
+  - push of branch `c08-c12-final` → commit `4f61ea5` (the commit that recorded these runs), created
+    2026-12-07T14:49:54Z: conclusion **`success`** — run 47846572376.
+  - Run, job and step conclusions of all three runs are exported from the public GitHub API into
+    [logs/c09-github-actions-runs.txt](logs/c09-github-actions-runs.txt) (2026-12-08); the raw job log needs a
+    signed-in GitHub account and is not included. Because `ci.sh` runs under `set -euo pipefail`, a
     `success` of the step "Build and test" means every check in it exited 0.
 
 **Independent reproducer, steps, actual result and any hidden fix.**
@@ -909,9 +940,11 @@ read the committed state from the SQLite file with `scripts/readback.py` (standa
   `85 passed in 24.01s`, `VERDICT PASS`, exit 0. Afterwards `git status` shows only ignored files
   (`.venv/`, `src/db.sqlite3`, `__pycache__/`): **no hidden fix, no undocumented file**. Raw output of
   `scripts/ci.sh` in the clone: [docs/logs/c09-clean-checkout-v1.0-rc1.txt](logs/c09-clean-checkout-v1.0-rc1.txt).
+  The log holds only that `scripts/ci.sh` output; the clone, `pip install`, `migrate`, the smoke requests and
+  the final `git status` were observed in the same session but not logged.
 - **Limit:** not independent — same person and machine as the author, cloned from the local repository
-  because the branch was not pushed yet. An independent clean checkout by Pavel Marszalek is
-  **PENDING**.
+  because the branch was not pushed yet. An independent clean checkout by Pavel Marszalek: requested on
+  2026-12-08, **outstanding** at the time of writing.
 
 **Artifact identity.** Tag `v1.0-rc1` → commit `450d5e8`. Source archive `git archive --format=zip
 --prefix=rent-a-partner-v1.0-rc1/ v1.0-rc1` (git 2.34.1): 289 105 bytes, SHA-256
@@ -920,8 +953,9 @@ build step produces another artifact: the product is this source tree plus the l
 migrations `0001`–`0003` are applied by `manage.py migrate`.
 
 **Recovery / rollback limitation and remaining risks.**
-- Rollback = check out `9ba8f7c`: no migration and no data change are involved, so code rollback is
-  complete; it reopens the admin bypass (R-01). A database backup is a copy of `src/db.sqlite3` taken
+- Rollback of the change = `git revert 29dbbc5` (as in the Change Card): no migration and no data change
+  are involved, so the code rollback is complete; it reopens the admin bypass (R-01). Going back to the
+  whole before baseline `9ba8f7c` would also drop the lock file, CI and the logging configuration. A database backup is a copy of `src/db.sqlite3` taken
   while the server is stopped — not exercised.
 - Remaining: writes through `manage.py shell` or straight into the SQLite file still bypass BR-02 (out of
   CR-01 scope); a write lock held longer than 5 s still ends in `500` (R-03 (a), not addressed);
@@ -945,7 +979,9 @@ and (3).
 
 **Tested commits.** First run on the before baseline `9ba8f7c` (2026-12-07T11:19Z, Python 3.10.12,
 Django 5.2.17); after its logging finding, the four situations were repeated on the release candidate
-**`v1.0-rc1` = `450d5e8`** (2026-12-07T11:36Z, Python 3.14.5, Django 5.2.20). Command (from the
+**`v1.0-rc1` = `450d5e8`** (2026-12-07T11:36Z, Python 3.14.5, Django 5.2.20). The rc1 log prints
+`rev=3d5365f`: that is the annotated tag object of `v1.0-rc1`, which points at commit `450d5e8`; the
+scripts printed the tag object until `b957186`. Command (from the
 repository root): `PY=… scripts/ops_c10.sh REV` — an isolated instance from `scripts/sandbox.sh`
 (its own SQLite file, never `src/db.sqlite3`), `DJANGO_DEBUG=0` (production-like: Django's default
 console logging is off when `DEBUG` is off), real HTTP, and `scripts/readback.py` as the independent
@@ -1129,7 +1165,7 @@ exercises Cancel, and it needs no simulated time.
 
 **Procedure for the session (team):**
 1. Ask P1 for consent; explain that the product is tested, not P1; record only "P1".
-2. `PY=python scripts/sandbox.sh v1.0-rc1 /tmp/c12` → note `SEED_ID` and `D`; `cd /tmp/c12/src && python
+2. `PY=python scripts/sandbox.sh v1.0-rc1 /tmp/c12` → note `SEED_ID` and `DAY` (= `D` on the card); `cd /tmp/c12/src && python
    manage.py runserver`.
 3. Fill `D` and `SEED_ID` into participant card A; give P1 the card and the README API section only.
 4. Run A1, then A2, following the internal protocol A (observation, help rules, 15-minute limit).
@@ -1137,14 +1173,18 @@ exercises Cancel, and it needs no simulated time.
    `--expect SEED_ID=CANCELLED`); for A2 also
    `curl "http://127.0.0.1:8000/companions/1/availability?start_at=${D}T14:00:00Z&end_at=${D}T15:00:00Z"`
    (with `D` set to the sandbox day, e.g. `D=2026-12-14`).
-6. Fill the recording form A and the record below.
+6. Fill the recording form A and the record below. Keep the session's requests, responses and read-backs
+   (terminal output) in `docs/logs/c12-session-v1.0-rc1.txt`, with no personal data of P1.
+
+**Status 2026-12-08: NOT RUN** — the session with a participant outside the team has not taken place yet.
+Protocol amendments before execution: none so far (any change is recorded here before the session).
 
 **Record (filled after the real session):**
 
 | Item | Evidence |
 |---|---|
 | Method and question | A — observed user tasks; question and protocol in [C11 A](#a--observed-user-tasks) |
-| Execution | **NOT RUN** — date, tested tag, P1 role (proxy: student of another team), conditions |
+| Execution | **NOT RUN** — date, tested tag, P1 role (proxy), consent obtained (yes/no), conditions |
 | Results | **NOT RUN** — A1/A2 actions, help, P1's belief, read-back |
 | Findings | **NOT RUN** |
 | Decision | **NOT RUN** — keep / change / verify further, and why |
